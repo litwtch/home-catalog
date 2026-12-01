@@ -1,0 +1,12 @@
+HOME CATALOG: OFFLINE APP
+
+Easiest (no hosting): open Home-Catalog-single-file.html in Chrome/Edge/Safari. It works offline and keeps data in that browser.
+ - Data lives per browser. Use More > "Save a full backup file" and "Restore or merge" to move data between devices.
+ - Phones can't always open local files; for phone + iPad use option 2.
+
+Installable on every device (recommended):
+ 1. Put this whole folder on any free static host (GitHub Pages, Netlify Drop, Cloudflare Pages). It must be https.
+ 2. Open the address on each device. Safari: Share > Add to Home Screen. Chrome/Edge: Install app.
+ 3. After the first load it works with no internet and no Claude sign-in.
+
+Sync between devices: More > Sync & offline. Paste a GitHub token with only the "gist" permission. On your first device leave Gist ID empty; on the others paste the Gist ID shown on the first device.

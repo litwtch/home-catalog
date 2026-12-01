@@ -1,0 +1,1487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Home Catalog</title>
+<style>
+:root{--bg:#faf7f2;--card:#fff;--ink:#2a2622;--mut:#7a7168;--line:#e8e1d6;--acc:#4f7a63;--accI:#fff;--warn:#b8641a;--warnBg:#fdf0e0;--okBg:#e3f0e8;--newBg:#e6eefb;--bad:#b4493a;--badBg:#fbe7e3}
+@media(prefers-color-scheme:dark){:root{--bg:#1c1a18;--card:#262320;--ink:#f0ebe3;--mut:#a39a8e;--line:#38342f;--acc:#7fb095;--accI:#10201a;--warn:#e39a52;--warnBg:#3a2c1c;--okBg:#1f3328;--newBg:#1d2a40;--bad:#e5806f;--badBg:#3d221d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:84px}
+header{padding:18px 16px 6px;max-width:680px;margin:0 auto}
+header h1{font-size:20px;margin:0 0 2px}
+#stats{color:var(--mut);font-size:14px}
+#sync{color:var(--mut);font-size:12px;margin-top:2px}
+#selbar{position:fixed;left:0;right:0;bottom:62px;background:var(--card);border-top:1px solid var(--line);padding:10px 16px;z-index:6;max-width:680px;margin:0 auto;box-shadow:0 -4px 12px rgba(0,0,0,.08)}
+main{max-width:680px;margin:0 auto;padding:8px 16px 24px}
+h2{font-size:18px;margin:14px 0 10px}
+h3{margin:0 0 4px;font-size:17px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+label{display:block;font-size:13px;color:var(--mut);margin-bottom:4px}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px}
+input.big{font-size:18px;padding:14px}
+textarea{min-height:96px}
+.btn{font:inherit;font-weight:600;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer}
+.btn.pri{background:var(--acc);color:var(--accI);border-color:var(--acc)}
+.btn.block{display:block;width:100%;margin:10px 0}
+.btn.sm{padding:6px 10px;font-size:14px}
+.btn.danger{color:var(--bad)}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1;min-width:0}
+.row>.btn{flex:0 0 auto}
+.item{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;cursor:pointer}
+.item b{display:block}
+.item small,.hint{color:var(--mut);font-size:13px}
+.item .acts{display:flex;gap:6px;flex:0 0 auto;align-items:center}
+.pill{font-size:12px;font-weight:600;border-radius:999px;padding:3px 9px;background:var(--line);white-space:nowrap}
+.pill.warn{background:var(--warnBg);color:var(--warn)}
+.pill.bad{background:var(--badBg);color:var(--bad)}
+.pill.ok{background:var(--okBg);color:var(--acc)}
+.verdict{border-radius:14px;padding:14px;margin:12px 0}
+.verdict.own{background:var(--okBg)}
+.verdict.new{background:var(--newBg)}
+.verdict.maybe{background:var(--warnBg)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav div{display:flex;width:100%;max-width:680px}
+nav button{flex:1;font:inherit;font-size:12px;background:none;border:0;color:var(--mut);padding:10px 2px 12px;cursor:pointer}
+nav button span{display:block;font-size:20px}
+nav button.on{color:var(--acc);font-weight:700}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}
+.chips button{flex:0 0 auto;font:inherit;font-size:14px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;color:var(--ink);cursor:pointer}
+.chips button.on{background:var(--acc);color:var(--accI);border-color:var(--acc)}
+.rv{display:grid;grid-template-columns:auto 1fr;gap:8px 10px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}
+.rv.first{border-top:0}
+.rv input[type=checkbox]{width:22px;height:22px;margin-top:10px}
+.rv .f{display:grid;gap:6px}
+.rv .f3{display:grid;grid-template-columns:1fr 62px;gap:6px}
+#sheetbg,#pbg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:10}
+#sheet,#psheet{background:var(--card);width:100%;max-width:680px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px}
+#sheet .g{display:grid;gap:10px;margin:10px 0}
+.busy{padding:14px;text-align:center;color:var(--mut)}
+.pk{display:flex;gap:10px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line);cursor:pointer;color:var(--ink)}.pk input{width:22px;height:22px;flex:0 0 auto}.pk small{display:block;color:var(--mut);font-size:13px}
+details{margin:10px 0}
+summary{cursor:pointer;color:var(--mut);padding:4px 0}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;background:var(--ink);color:var(--bg);padding:8px 8px 8px 16px;border-radius:999px;font-size:14px;z-index:20;max-width:92%;display:flex;gap:10px;align-items:center}
+#toast button{font:inherit;font-weight:700;background:var(--bg);color:var(--ink);border:0;border-radius:999px;padding:4px 12px;cursor:pointer}
+</style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4f7a63"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"></head>
+<body>
+<header>
+  <h1>🏠 Home Catalog</h1>
+  <div id="stats">Loading…</div>
+  <div id="sync"></div>
+</header>
+<main id="main"></main>
+<nav><div id="nav"></div></nav>
+<input type="file" id="fcheck" accept="image/*" capture="environment" hidden>
+<input type="file" id="fphoto" accept="image/*" multiple hidden>
+<input type="file" id="fbar" accept="image/*" capture="environment" hidden>
+<input type="file" id="fimport" accept=".json,application/json" hidden>
+
+<script>/* Standalone storage layer: gives the app the same db/user/downloads API the Claude page provides, backed by IndexedDB on this device. */
+window.STANDALONE = true;
+(function () {
+  const DBN = 'home-catalog-store';
+  const store = new Map(), listeners = [];
+  const open = () => new Promise((res, rej) => { const r = indexedDB.open(DBN, 1); r.onupgradeneeded = () => r.result.createObjectStore('docs'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  let idb = null;
+  const ready = (async () => {
+    try {
+      idb = await open();
+      await new Promise((res, rej) => { const tx = idb.transaction('docs'), rq = tx.objectStore('docs').openCursor(); rq.onsuccess = () => { const c = rq.result; if (c) { store.set(c.key, c.value); c.continue(); } else res(); }; rq.onerror = () => rej(rq.error); });
+    } catch (e) { idb = null; }
+  })();
+  const put = (k, v) => { if (!idb) return; try { const tx = idb.transaction('docs', 'readwrite'); v === undefined ? tx.objectStore('docs').delete(k) : tx.objectStore('docs').put(v, k); } catch (e) {} };
+  const clone = v => JSON.parse(JSON.stringify(v));
+  const docSnap = p => ({ exists: store.has(p), data: () => store.has(p) ? clone(store.get(p)) : undefined, metadata: { fromCache: false } });
+  const colDocs = col => [...store.keys()].filter(k => k.startsWith(col + '/') && !k.slice(col.length + 1).includes('/')).map(k => ({ id: k.slice(col.length + 1), data: () => clone(store.get(k)) }));
+  const colSnap = col => { const docs = colDocs(col); return { docs, size: docs.length, empty: !docs.length, metadata: { fromCache: false } }; };
+  const notify = path => { for (const l of listeners.slice()) { if (l.col && path.startsWith(l.col + '/')) l.cb(colSnap(l.col)); if (l.doc === path) l.cb(docSnap(path)); } };
+  const docRef = path => ({
+    path, id: path.split('/').pop(),
+    get: async () => { await ready; return docSnap(path); },
+    set: async d => { await ready; store.set(path, clone(d)); put(path, store.get(path)); notify(path); },
+    delete: async () => { await ready; store.delete(path); put(path, undefined); notify(path); },
+    onSnapshot: cb => { const l = { doc: path, cb }; listeners.push(l); ready.then(() => cb(docSnap(path))); return () => { const i = listeners.indexOf(l); if (i >= 0) listeners.splice(i, 1); }; },
+    collection: p => colRef(path + '/' + p)
+  });
+  const colRef = col => ({
+    path: col, doc: id => docRef(col + '/' + id),
+    get: async () => { await ready; return colSnap(col); },
+    limit: () => ({ get: async () => { await ready; return colSnap(col); } }),
+    onSnapshot: cb => { const l = { col, cb }; listeners.push(l); ready.then(() => cb(colSnap(col))); return () => { const i = listeners.indexOf(l); if (i >= 0) listeners.splice(i, 1); }; }
+  });
+  const db = { doc: docRef, collection: colRef };
+  window.claude = {
+    use: async n => {
+      if (n === 'db') return db;
+      if (n === 'user') return { id: async () => 'local' };
+      if (n === 'downloads') return { save: async ({ filename, data }) => { const a = document.createElement('a'); a.href = URL.createObjectURL(data); a.download = filename; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); } };
+      return null; /* no Claude photo reading when standalone */
+    }
+  };
+  window.__store = store;
+  /* ask the browser not to evict our data */
+  try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
+})();
+</script>
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const use = async n => { try { return await window.claude?.use(n); } catch { return null; } };
+
+/* ---------- categories ---------- */
+const BUILTIN = [
+  { id: 'books', name: 'Books', icon: '📚', sub: 'Author', status: ['unread', 'reading', 'read'], fields: [] },
+  { id: 'vinyl', name: 'Vinyl', icon: '💿', sub: 'Artist', status: ['unplayed', 'played'], fields: [{ k: 'condition', l: 'Condition' }] },
+  { id: 'craft', name: 'Yarn & craft', icon: '🧶', sub: 'Brand', fields: [{ k: 'kind', l: 'Type (yarn, needles, fabric…)' }, { k: 'fiber', l: 'Fiber' }, { k: 'weight', l: 'Weight' }, { k: 'color', l: 'Color' }, { k: 'amount', l: 'Yardage / amount' }] },
+  { id: 'tea', name: 'Tea', icon: '🍵', sub: 'Brand', expiry: true, fields: [{ k: 'type', l: 'Type (black, green, herbal…)' }] },
+  { id: 'cords', name: 'Cords & cables', icon: '🔌', sub: 'Connector type', fields: [{ k: 'length', l: 'Length' }, { k: 'fits', l: 'Goes with' }] },
+  { id: 'beauty', name: 'Makeup & skincare', icon: '💄', sub: 'Brand', expiry: true, fields: [{ k: 'kind', l: 'Product type' }, { k: 'shade', l: 'Shade' }] },
+  { id: 'clothes', name: 'Clothes', icon: '👗', sub: 'Brand', fields: [{ k: 'kind', l: 'Type' }, { k: 'color', l: 'Color' }, { k: 'size', l: 'Size' }, { k: 'season', l: 'Season' }] },
+  { id: 'other', name: 'Other', icon: '📦', sub: 'Brand / maker', fields: [] }
+];
+const PRESETS = [
+  { name: 'Pantry food', icon: '🥫', expiry: true, fields: ['Type'] },
+  { name: 'Candles', icon: '🕯️', fields: ['Scent'] },
+  { name: 'Dishware', icon: '🍽️', fields: ['Set / pattern'] },
+  { name: 'Medicine & vitamins', icon: '💊', expiry: true },
+  { name: 'Cleaning supplies', icon: '🧴' },
+  { name: 'Cat supplies', icon: '🐈', expiry: true },
+  { name: 'Tools & hardware', icon: '🔧' },
+  { name: 'Electronics', icon: '📱' },
+  { name: 'Games & puzzles', icon: '🧩' },
+  { name: 'Plants & garden', icon: '🪴' }
+];
+
+/* ---------- state ---------- */
+let db = null, base = null, chunksCol = null, cfgDoc = null, outfitsCol = null, removedCol = null, uid = null, cacheUid = null, loaded = false, localOnly = false, chunksReady = false, cfgReady = false, outfitsReady = false, removedReady = false;
+let ITEMS = [], OUTFITS = [], REMOVED = [], WS = null;
+let cfg = { cats: [], hidden: [], places: [{ id: 'inbox', name: 'Unsorted' }], warn: 60, wornDays: 90, sprints: [], est: { books: 2500, vinyl: 600 }, mod: '' };
+const normCfg = d => ({ cats: d.cats || [], hidden: d.hidden || [], places: d.places && d.places.length ? d.places : [{ id: 'inbox', name: 'Unsorted' }], warn: d.warn || 60, wornDays: d.wornDays || 90, sprints: d.sprints || [], est: d.est || { books: 2500, vinyl: 600 }, mod: d.mod || '' });
+const V = { smart: !window.STANDALONE, sprint: null, spSetup: null, ctab: 'wear', tab: 'home', bpet: '', selMode: false, sel: new Set(), cq: '', cres: '', review: null, bq: '', bcat: '', bstatus: '', bplace: '', bn: 60, acat: 'auto', aplace: 'inbox', pick: '' };
+const CHUNK_MAX = 200;
+
+const allCats = () => BUILTIN.filter(c => c.id !== 'other').concat(cfg.cats || [], BUILTIN.filter(c => c.id === 'other'));
+const cats = () => { const h = new Set(cfg.hidden || []); return allCats().filter(c => c.id === 'other' || !h.has(c.id)); };
+const catOf = id => allCats().find(c => c.id === id) || BUILTIN[BUILTIN.length - 1];
+const places = () => cfg.places && cfg.places.length ? cfg.places : [{ id: 'inbox', name: 'Unsorted' }];
+const placeName = id => (places().find(p => p.id === id) || { name: 'Unsorted' }).name;
+const newId = () => 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+/* ---------- dates ---------- */
+const pad = n => String(n).padStart(2, '0');
+function parseD(s) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }
+function daysUntil(s) { const d = parseD(s); if (!d) return null; const t = new Date(); t.setHours(0, 0, 0, 0); return Math.round((d - t) / 864e5); }
+function addMonths(s, m) {
+  const d = parseD(s); if (!d) return '';
+  const day = d.getDate(); d.setDate(1); d.setMonth(d.getMonth() + m);
+  const last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(); d.setDate(Math.min(day, last));
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+function effExpiry(b) {
+  const printed = parseD(b.expiry) ? b.expiry : '';
+  if (parseD(b.opened) && +b.pao > 0) { const o = addMonths(b.opened, +b.pao); return printed && printed < o ? printed : o; }
+  return printed;
+}
+function expPill(b) {
+  const e = effExpiry(b), n = daysUntil(e); if (n === null) return '';
+  if (n < 0) return `<span class="pill bad">expired ${-n}d ago</span>`;
+  if (n <= cfg.warn) return `<span class="pill warn">${n === 0 ? 'today' : 'in ' + n + 'd'}</span>`;
+  return `<span class="pill">exp ${esc(e)}</span>`;
+}
+
+/* ---------- persistence: offline mirror (IndexedDB) + synced database ---------- */
+let q = Promise.resolve();
+const strip = b => { const { ck, ...rest } = b; return rest; };
+const dirty = new Set(), pend = {}, lastHash = new Map();
+const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej({ code: 'timeout' }), ms))]);
+function idb() { return new Promise((res, rej) => { try { const r = indexedDB.open('home-catalog', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } }); }
+async function idbGet(k) { try { const d = await idb(); return await new Promise((res, rej) => { const t = d.transaction('kv').objectStore('kv').get(k); t.onsuccess = () => res(t.result); t.onerror = () => rej(t.error); }); } catch { return null; } }
+async function idbSet(k, v) { try { const d = await idb(); await new Promise((res, rej) => { const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = res; t.onerror = () => rej(t.error); }); } catch {} }
+let mirT;
+function mirrorSoon() {
+  if (!loaded) return;
+  clearTimeout(mirT);
+  mirT = setTimeout(() => idbSet('state', { v: 1, uid, items: ITEMS, cfg, outfits: OUTFITS, removed: REMOVED, dirty: [...dirty], at: Date.now() }), 1200);
+}
+const stable = o => JSON.stringify(o, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => a < b ? -1 : 1)) : v);
+const hashOf = b => stable(strip({ ...b, mod: undefined }));
+function stamp(items) { const now = new Date().toISOString(); for (const b of items) { const h = hashOf(b); if (lastHash.get(b.id) !== h) { b.mod = now; lastHash.set(b.id, h); } } }
+function persist(key, fn) {
+  dirty.add(key); pend[key] = (pend[key] || 0) + 1; updateSync();
+  q = q.then(async () => {
+    try { await withTimeout(fn(), 8000); if (pend[key] === 1) dirty.delete(key); }
+    catch (e) { if (e && (e.code === 'quota_exceeded' || e.code === 'invalid_argument')) { dirty.delete(key); toast("Couldn't save: " + (e.message || e.code)); } }
+    pend[key]--; updateSync(); mirrorSoon();
+  });
+}
+function saveChunks(cks) {
+  cks = [...cks].filter(Boolean);
+  for (const ck of cks) stamp(ITEMS.filter(b => b.ck === ck));
+  if (!chunksCol) return mirrorSoon();
+  for (const ck of cks) persist('c:' + ck, () => { const items = ITEMS.filter(b => b.ck === ck).map(strip); return items.length ? chunksCol.doc(ck).set({ items }) : chunksCol.doc(ck).delete(); });
+  mirrorSoon();
+}
+function saveCfg(keep) {
+  if (!keep) cfg.mod = new Date().toISOString();
+  if (!cfgDoc) return mirrorSoon();
+  persist('f', () => cfgDoc.set(JSON.parse(JSON.stringify(cfg))));
+  mirrorSoon();
+}
+function saveOutfits(oys) {
+  if (!outfitsCol) return mirrorSoon();
+  for (const oy of oys) persist('o:' + oy, () => { const list = OUTFITS.filter(o => o.oy === oy).map(({ oy: _o, ...r }) => r); return list.length ? outfitsCol.doc(oy).set({ list }) : outfitsCol.doc(oy).delete(); });
+  mirrorSoon();
+}
+function saveRemoved(rys) {
+  if (!removedCol) return mirrorSoon();
+  for (const ry of rys) persist('r:' + ry, () => { const list = REMOVED.filter(r => r.ry === ry).map(({ ry: _r, ...r }) => r); return list.length ? removedCol.doc(ry).set({ list }) : removedCol.doc(ry).delete(); });
+  mirrorSoon();
+}
+function ckCounts() { const m = {}; for (const b of ITEMS) m[b.ck] = (m[b.ck] || 0) + 1; return m; }
+function pickCk(cat, counts) { let n = 0; while ((counts[cat + '_' + n] || 0) >= CHUNK_MAX) n++; const k = cat + '_' + n; counts[k] = (counts[k] || 0) + 1; return k; }
+function syncText() {
+  const online = navigator.onLine !== false, n = dirty.size;
+  if (localOnly) return '📴 Not syncing: saved on this device only';
+  if (!online) return n ? `📴 Offline · ${n} unsynced edit${n > 1 ? 's' : ''} saved here, will sync when you’re back online` : '📴 Offline · showing your saved copy';
+  return n ? '⏳ Syncing…' : '✓ Synced to your account';
+}
+function updateSync() { const t = syncText(); const a = $('#sync'); if (a) a.textContent = t; const b = $('#syncdetail'); if (b) b.textContent = t; }
+
+/* ---------- backup docs & three-way merge (used by backup files and standalone sync) ---------- */
+function cyrb53(str, seed = 0) {
+  let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
+  for (let i = 0, ch; i < str.length; i++) { ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return 4294967296 * (2097151 & h2) + (h1 >>> 0);
+}
+const hdoc = d => d === undefined ? null : cyrb53(stable(d));
+const hashDocs = docs => Object.fromEntries(Object.entries(docs).map(([p, d]) => [p, hdoc(d)]));
+function exportDocs() {
+  const docs = {}, byCk = {};
+  ITEMS.forEach(b => (byCk[b.ck] = byCk[b.ck] || []).push(strip(b)));
+  for (const [ck, items] of Object.entries(byCk)) docs['chunks/' + ck] = { items };
+  const grp = (arr, key, pfx) => { const m = {}; arr.forEach(o => { const { [key]: k, ...rest } = o; (m[k] = m[k] || []).push(rest); }); for (const [k, list] of Object.entries(m)) docs[pfx + k] = { list }; };
+  grp(OUTFITS, 'oy', 'outfits/'); grp(REMOVED, 'ry', 'removed/');
+  docs['meta/cfg'] = JSON.parse(JSON.stringify(cfg));
+  return docs;
+}
+function mergeItemLists(a, b) {
+  const m = new Map(); for (const x of b) m.set(x.id, x);
+  for (const x of a) { const y = m.get(x.id); if (!y || (x.mod || '') >= (y.mod || '')) m.set(x.id, x); }
+  return [...m.values()];
+}
+function mergeDoc(p, L, R) {
+  if (p.startsWith('chunks/')) return { items: mergeItemLists(L.items || [], R.items || []) };
+  if (p.startsWith('meta/')) return (L.mod || '') >= (R.mod || '') ? L : R;
+  const key = p.startsWith('outfits/') ? 'id' : 'rid', seen = new Set((L.list || []).map(o => o[key]));
+  return { list: (L.list || []).concat((R.list || []).filter(o => !seen.has(o[key]))) };
+}
+/* base: {path: hash} from the last successful sync, or null when unknown (restoring a backup) */
+function merge3(local, remote, base) {
+  const out = {}, paths = new Set([...Object.keys(local), ...Object.keys(remote)]);
+  for (const p of paths) {
+    const L = local[p], R = remote[p], hl = hdoc(L), hr = hdoc(R);
+    if (hl === hr) { if (L !== undefined) out[p] = L; continue; }
+    if (base) {
+      const hb = p in base ? base[p] : null;
+      if (hl === hb) { if (R !== undefined) out[p] = R; continue; }
+      if (hr === hb) { if (L !== undefined) out[p] = L; continue; }
+    }
+    out[p] = L === undefined ? R : R === undefined ? L : mergeDoc(p, L, R);
+  }
+  /* an item removed on one device must stay removed; an item that moved between chunks must exist once (newest copy wins) */
+  const dead = new Set();
+  for (const [p, d] of Object.entries(out)) if (p.startsWith('removed/')) (d.list || []).forEach(r => { if (r.whole !== false) dead.add(r.id); });
+  const best = new Map();
+  for (const [p, d] of Object.entries(out)) if (p.startsWith('chunks/')) for (const it of d.items || []) {
+    if (dead.has(it.id)) continue;
+    const cur = best.get(it.id), mine = p.slice(7).startsWith(it.cat + '_');
+    if (!cur || (it.mod || '') > (cur.it.mod || '') || ((it.mod || '') === (cur.it.mod || '') && mine && !cur.mine)) best.set(it.id, { it, p, mine });
+  }
+  const keep = {}; best.forEach(v => { (keep[v.p] = keep[v.p] || []).push(v.it); });
+  for (const p of Object.keys(out)) if (p.startsWith('chunks/')) { if (keep[p]) out[p] = { items: keep[p] }; else delete out[p]; }
+  return out;
+}
+function applyDocs(docs) {
+  const oldCks = new Set(ITEMS.map(b => b.ck)), oldO = new Set(OUTFITS.map(o => o.oy)), oldR = new Set(REMOVED.map(r => r.ry));
+  const items = [], outs = [], rem = []; let newCfg = null;
+  for (const [p, d] of Object.entries(docs)) {
+    if (p.startsWith('chunks/')) { const ck = p.slice(7); (d.items || []).forEach(i => items.push({ ...i, x: { ...(i.x || {}) }, ck })); }
+    else if (p.startsWith('outfits/')) { const oy = p.slice(8); (d.list || []).forEach(o => outs.push({ ...o, oy })); }
+    else if (p.startsWith('removed/')) { const ry = p.slice(8); (d.list || []).forEach(r => rem.push({ ...r, ry })); }
+    else if (p === 'meta/cfg') newCfg = normCfg(d);
+  }
+  ITEMS = items; OUTFITS = outs; REMOVED = rem; WS = null; if (newCfg) cfg = newCfg;
+  items.forEach(b => lastHash.set(b.id, hashOf(b)));
+  saveChunks(new Set([...oldCks, ...items.map(b => b.ck)])); saveOutfits(new Set([...oldO, ...outs.map(o => o.oy)])); saveRemoved(new Set([...oldR, ...rem.map(r => r.ry)])); saveCfg(true);
+  refresh();
+}
+async function exportBackup() {
+  const txt = JSON.stringify({ app: 'home-catalog', v: 1, exported: new Date().toISOString(), docs: exportDocs() });
+  try {
+    const d = await use('downloads'); if (!d) throw 0;
+    await d.save({ filename: 'home-catalog-backup-' + todayStr() + '.json', data: new Blob([txt], { type: 'application/json' }) }); toast('Backup saved');
+  } catch {
+    const el = $('#exp'); if (!el) return;
+    el.innerHTML = '<p class="hint">Download isn’t available here. Copy this and save it as a .json file:</p><textarea id="csvbox" readonly></textarea><button class="btn block" data-act="copycsv">Copy</button>';
+    $('#csvbox').value = txt;
+  }
+}
+async function importBackupFile(file) {
+  if (!file) return;
+  try {
+    const obj = JSON.parse(await file.text());
+    if (!obj || obj.app !== 'home-catalog' || !obj.docs) throw new Error('not a backup');
+    const before = ITEMS.length;
+    applyDocs(merge3(exportDocs(), obj.docs, null));
+    toast(`Merged. ${ITEMS.length} items now (${ITEMS.length - before >= 0 ? '+' : ''}${ITEMS.length - before}).`);
+  } catch (e) { toast('That file doesn’t look like a Home Catalog backup.'); }
+}
+
+/* ---------- matching ---------- */
+const norm = s => (s || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9 ]/g, ' ').replace(/\b(the|a|an)\b/g, ' ').replace(/\s+/g, ' ').trim();
+const mainName = t => norm((t || '').split(/[:(]/)[0]);
+const subKey = a => { const n = norm((a || '').split(/[,;&]| and /)[0]).split(' '); return n[n.length - 1] || ''; };
+const code = s => { const c = (s || '').replace(/[^0-9Xx]/g, '').toUpperCase(); return c.length >= 8 ? c : ''; };
+function same(a, b) {
+  if (a.id && a.id === b.id) return false;
+  if (a.cat && b.cat && a.cat !== b.cat) return false;
+  const ia = code(a.ident), ib = code(b.ident);
+  if (ia && ib && ia === ib) return true;
+  const ta = mainName(a.name), tb = mainName(b.name);
+  if (!ta || ta !== tb) return false;
+  const sa = subKey(a.sub), sb = subKey(b.sub);
+  return !sa || !sb || sa === sb;
+}
+const findMatches = c => ITEMS.filter(b => same(c, b));
+function textSearch(qs, list = ITEMS) {
+  const toks = norm(qs).split(' ').filter(Boolean);
+  if (!toks.length) return [];
+  return list.filter(b => { const h = norm(b.name + ' ' + b.sub + ' ' + (b.notes || '') + ' ' + Object.values(b.x || {}).join(' ')); return toks.every(t => h.includes(t)); });
+}
+function dupeGroups() {
+  const parent = new Map(ITEMS.map(b => [b.id, b.id]));
+  const f = x => { while (parent.get(x) !== x) { parent.set(x, parent.get(parent.get(x))); x = parent.get(x); } return x; };
+  const seen = new Map();
+  for (const b of ITEMS) {
+    const keys = [], i = code(b.ident), t = mainName(b.name);
+    if (i) keys.push('i' + b.cat + i);
+    if (t) keys.push('t' + b.cat + t + '|' + subKey(b.sub));
+    for (const k of keys) { if (seen.has(k)) parent.set(f(b.id), f(seen.get(k))); else seen.set(k, b.id); }
+  }
+  const g = new Map();
+  for (const b of ITEMS) { const r = f(b.id); if (!g.has(r)) g.set(r, []); g.get(r).push(b); }
+  return [...g.values()].filter(m => m.length > 1 || (m[0].qty || 1) > 1)
+    .map(m => ({ members: m, qty: m.reduce((n, x) => n + (x.qty || 1), 0) })).sort((a, b) => b.qty - a.qty);
+}
+
+/* ---------- UI helpers ---------- */
+let toastT, undoFn = null;
+function toast(msg, undo) {
+  $('#toast')?.remove();
+  const t = document.createElement('div'); t.id = 'toast';
+  const s = document.createElement('span'); s.textContent = msg; t.appendChild(s);
+  if (undo) { undoFn = undo; const b = document.createElement('button'); b.textContent = 'Undo'; b.dataset.act = 'undo'; t.appendChild(b); } else { t.style.paddingRight = '16px'; }
+  document.body.appendChild(t); clearTimeout(toastT); toastT = setTimeout(() => t.remove(), undo ? 7000 : 3200);
+}
+function soonItems() { return ITEMS.filter(b => { const n = daysUntil(effExpiry(b)); return n !== null && n <= cfg.warn; }).sort((a, b) => effExpiry(a).localeCompare(effExpiry(b))); }
+function stats() {
+  const el = $('#stats');
+  if (!loaded) { el.textContent = 'Loading…'; return; }
+  if (!ITEMS.length) { el.textContent = 'Nothing cataloged yet. That’s fine, start anywhere.' + (localOnly ? ' · saved on this device only' : ''); return; }
+  const qty = ITEMS.reduce((n, b) => n + (b.qty || 1), 0), s = soonItems().length, d = dupeGroups().length;
+  el.textContent = `${qty} things` + (s ? ` · ${s} to use soon` : '') + (d ? ` · ${d} doubled up` : '') + (localOnly ? ' · saved on this device only' : '');
+}
+function nav() {
+  const tabs = [['home', '🏠', 'Week'], ['check', '🔎', 'Check'], ['add', '➕', 'Add'], ['browse', '📖', 'Browse'], ['closet', '👗', 'Closet'], ['more', '⚙️', 'More']];
+  $('#nav').innerHTML = tabs.map(([k, i, l]) => `<button data-tab="${k}" class="${(V.tab === k || (k === 'add' && V.tab === 'sprint')) ? 'on' : ''}"><span>${i}</span>${l}</button>`).join('');
+}
+const autoOpt = () => V.smart ? '<option value="auto">✨ A mix: sort it for me</option>' : '';
+const scanBtn = (act, label) => window.STANDALONE ? `<button class="btn pri block" data-act="${act}">${label}</button>` : '';
+const catOptions = (sel, extra = '') => extra + cats().map(c => `<option value="${esc(c.id)}" ${c.id === sel ? 'selected' : ''}>${esc(c.icon)} ${esc(c.name)}</option>`).join('');
+const placeOptions = (sel, all) => (all ? '<option value="">All places</option>' : '') + places().map(p => `<option value="${esc(p.id)}" ${p.id === sel ? 'selected' : ''}>${esc(p.name)}</option>`).join('');
+const petPill = b => b.pet === 'check' ? '<span class="pill bad">🐾 cat check</span>' : b.pet === 'safe' ? '<span class="pill ok">🐾 safe</span>' : '';
+function row(b, opts = {}) {
+  const c = catOf(b.cat);
+  const meta = [b.sub, placeName(b.place), b.status, b.opened ? 'opened ' + b.opened : '', b.cat === 'clothes' ? wornShort(b) : ''].filter(Boolean).join(' · ');
+  return `<div class="item" data-edit="${esc(b.id)}"><div><b>${esc(c.icon)} ${esc(b.name || '(untitled)')}</b><small>${esc(meta)}</small></div>
+    <div class="acts">${(b.qty || 1) > 1 ? `<span class="pill">×${b.qty}</span>` : ''}${petPill(b)}${expPill(b)}${opts.used ? `<button class="btn sm" data-used="${esc(b.id)}">${(b.qty || 1) > 1 ? 'Used one' : 'Used up'}</button>` : ''}${opts.wear ? `<button class="btn sm" data-act="wear-open" data-id="${esc(b.id)}">I wore it</button>` : ''}</div></div>`;
+}
+
+/* ---------- tabs ---------- */
+function skeleton() {
+  nav();
+  $('#selbar')?.remove();
+  const m = $('#main'), t = V.tab;
+  if (t === 'home') { m.innerHTML = '<div id="week"></div>'; weekView(); }
+  else if (t === 'sprint') { m.innerHTML = '<div id="sprint"></div>'; sprintView(); }
+  else if (t === 'check') {
+    m.innerHTML = `<h2>Do I already own this?</h2>
+      <input id="cq" class="big" placeholder="Type a name, brand, or title…" autocomplete="off" value="${esc(V.cq)}">
+      ${V.smart ? '<button class="btn pri block" data-act="photo-check">📷 Scan a barcode or photo an item</button>' : ''}${scanBtn('scan-check', '📷 Scan a barcode with the camera')}
+      <div id="cres"></div>`;
+    checkResults();
+  } else if (t === 'add') {
+    m.innerHTML = `<div id="review"></div>
+      <h2>Add things</h2>
+      ${sprintCardHTML()}
+      <div class="card"><label>What are you adding?</label>
+        <select id="acat">${catOptions(V.acat, autoOpt())}</select>
+        <label style="margin-top:10px">Where does it live?</label>
+        <div class="row"><select id="aplace">${placeOptions(V.aplace)}</select><button class="btn" data-act="newplace">+ New</button></div>
+        <div id="newplacebox"></div></div>
+      ${V.smart ? '<button class="btn pri block" data-act="photo-add">📷 Photos (a shelf, a drawer, a pile, anything)</button><button class="btn block" data-act="photo-bar">🔖 Scan one barcode</button>' : ''}${scanBtn('scan-add', '📷 Scan barcodes with the camera')}
+      <div class="card"><label>Or type or paste a list, one per line</label>
+        <textarea id="bulk" placeholder="Earl Grey - Twinings&#10;USB-C cable 2m x3&#10;Rice, 2 bags"></textarea>
+        <button class="btn block" data-act="bulk">Add these</button></div>
+      <p class="hint">Only a name is needed. With “A mix,” I’ll work out the category for each item and you can fix any I get wrong. Good enough is great.</p>`;
+    reviewPanel();
+  } else if (t === 'browse') {
+    const c = V.bcat ? catOf(V.bcat) : null;
+    m.innerHTML = `<h2>Browse</h2><div class="chips" id="chips"></div>
+      <input id="bq" placeholder="Search…" value="${esc(V.bq)}">
+      <div class="row" style="margin-top:8px"><select id="bplace">${placeOptions(V.bplace, true)}</select>
+        <select id="bstatus" ${c && c.status ? '' : 'hidden'}></select></div>
+      <div class="row" style="margin-top:8px"><select id="bpet"><option value="">Any cat safety</option><option value="check" ${V.bpet === 'check' ? 'selected' : ''}>🐾 Cat check</option><option value="safe" ${V.bpet === 'safe' ? 'selected' : ''}>🐾 Cat-safe</option></select><button class="btn ${V.selMode ? 'pri' : ''}" data-act="selmode">☑️ Declutter mode</button></div>
+      <button class="btn block" data-act="pick">🎲 Pick something for me</button>
+      <div id="pickres"></div><div id="bres"></div>`;
+    fillStatus(); browseResults();
+  } else if (t === 'closet') { m.innerHTML = '<div id="closet"></div>'; closetView(); }
+  else if (t === 'soon') { m.innerHTML = '<div id="soon"></div>'; soonView(); }
+  else { m.innerHTML = '<div id="more"></div>'; moreView(); }
+}
+function fillStatus() {
+  const s = $('#bstatus'); if (!s) return; const c = V.bcat ? catOf(V.bcat) : null;
+  s.hidden = !(c && c.status); if (c && c.status) s.innerHTML = '<option value="">Any status</option>' + c.status.map(x => `<option ${x === V.bstatus ? 'selected' : ''}>${esc(x)}</option>`).join('');
+}
+function refresh() {
+  stats(); updateSync(); mirrorSoon();
+  if (V.tab === 'home') weekView();
+  else if (V.tab === 'sprint') sprintUpdate();
+  else if (V.tab === 'check') checkResults();
+  else if (V.tab === 'browse') browseResults();
+  else if (V.tab === 'soon') soonView();
+  else if (V.tab === 'closet') closetView();
+  else if (V.tab === 'more') { if (!document.activeElement || !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) moreView(); }
+  else { const p = $('#aplace'); if (p && document.activeElement !== p) p.innerHTML = placeOptions(V.aplace); const c = $('#acat'); if (c && document.activeElement !== c) c.innerHTML = catOptions(V.acat, autoOpt()); }
+}
+function verdict(c, note = '') {
+  const ms = findMatches(c), cat = catOf(c.cat);
+  const label = `<b>${esc(cat.icon)} ${esc(c.name || (ms[0] && ms[0].name) || '(couldn’t read the name)')}</b>${(c.sub || (ms[0] && ms[0].sub)) ? ' · ' + esc(c.sub || ms[0].sub) : ''}`;
+  if (ms.length) {
+    const n = ms.reduce((t, x) => t + (x.qty || 1), 0);
+    return `<div class="verdict own"><h3>✅ You already have this${n > 1 ? ` (×${n})` : ''}</h3><div>${label}</div><small class="hint">${ms.map(m => esc(placeName(m.place))).join(', ')}${note}</small></div>`;
+  }
+  const g = findRemoved(c);
+  if (g) return `<div class="verdict maybe"><h3>⚠️ You ${esc(g.reason)} this on ${esc(prettyDate(g.date))}</h3><div>${label}</div><small class="hint">It’s not in your catalog now, but you got rid of it before.${note}</small></div>`;
+  return `<div class="verdict new"><h3>🆕 Not in your catalog</h3><div>${label}</div><small class="hint">${note}${loaded && !ITEMS.length ? ' Your catalog is empty so far, so this can’t catch doubles yet.' : ''}</small></div>`;
+}
+function checkResults() {
+  const el = $('#cres'); if (!el) return;
+  if (V.cres === 'busy') { el.innerHTML = '<div class="busy">Reading your photo… this can take 10–20 seconds.</div>'; return; }
+  if (V.cres && V.cres.err) { el.innerHTML = `<div class="verdict maybe">${esc(V.cres.err)}</div>`; return; }
+  if (V.cres && V.cres.cands) {
+    el.innerHTML = V.cres.cands.length ? V.cres.cands.map(c => verdict(c, c.confidence === 'low' ? ' Low confidence, so double-check the name.' : '')).join('')
+      : '<div class="verdict maybe">Couldn’t spot an item in that photo. Try again closer, or type it.</div>';
+    return;
+  }
+  const qs = V.cq.trim();
+  if (!qs) { el.innerHTML = '<p class="hint">Type a few words or snap the barcode. It checks everything you’ve cataloged.</p>'; return; }
+  const ms = textSearch(qs);
+  if (!ms.length) {
+    const gone = removedSearch(qs);
+    el.innerHTML = gone.length ? `<div class="verdict maybe"><h3>⚠️ Not in your catalog, but you removed something like this</h3>${gone.map(g => `<div><b>${esc(catOf(g.cat).icon)} ${esc(g.name)}</b> · you ${esc(g.reason)} it ${esc(prettyDate(g.date))}</div>`).join('')}</div>`
+      : `<div class="verdict new"><h3>🆕 Nothing matches “${esc(qs)}”</h3><small class="hint">Try fewer words, or just a brand or author’s last name.</small></div>`;
+    return;
+  }
+  el.innerHTML = `<div class="verdict own"><h3>✅ Found ${ms.length}</h3></div>` + ms.slice(0, 25).map(b => row(b)).join('');
+}
+function browseResults() {
+  const chips = $('#chips'), el = $('#bres'); if (!el) return;
+  const counts = {}; ITEMS.forEach(b => counts[b.cat] = (counts[b.cat] || 0) + 1);
+  chips.innerHTML = `<button data-chip="" class="${V.bcat ? '' : 'on'}">All (${ITEMS.length})</button>` +
+    cats().filter(c => counts[c.id] || c.id === V.bcat).map(c => `<button data-chip="${esc(c.id)}" class="${V.bcat === c.id ? 'on' : ''}">${esc(c.icon)} ${esc(c.name)} (${counts[c.id] || 0})</button>`).join('');
+  let list = ITEMS;
+  if (V.bcat) list = list.filter(b => b.cat === V.bcat);
+  if (V.bplace) list = list.filter(b => b.place === V.bplace);
+  if (V.bstatus) list = list.filter(b => b.status === V.bstatus);
+  if (V.bpet) list = list.filter(b => b.pet === V.bpet);
+  if (V.bq.trim()) list = textSearch(V.bq, list);
+  list = [...list].sort((a, b) => norm(a.name).localeCompare(norm(b.name)));
+  const shown = list.slice(0, V.bn); V.shownIds = shown.map(b => b.id);
+  el.innerHTML = `<p class="hint">${list.length} shown${V.selMode ? ' · tap to select what’s leaving' : ''}</p>` + (V.selMode ? `<button class="btn sm" data-act="selall">Select all shown (${shown.length})</button>` : '') +
+    shown.map(b => V.selMode ? selRow(b) : row(b)).join('') + (list.length > V.bn ? '<button class="btn block" data-act="more">Show more</button>' : '');
+  selBar();
+}
+const selRow = b => `<label class="pk"><input type="checkbox" data-bsel="${esc(b.id)}" ${V.sel.has(b.id) ? 'checked' : ''}><span>${esc(catOf(b.cat).icon)} ${esc(b.name)}${(b.qty || 1) > 1 ? ' ×' + b.qty : ''}<small>${esc([b.sub, placeName(b.place)].filter(Boolean).join(' · '))}</small></span></label>`;
+function selBar() {
+  $('#selbar')?.remove();
+  if (V.tab !== 'browse' || !V.selMode) return;
+  const n = V.sel.size, bar = document.createElement('div'); bar.id = 'selbar';
+  bar.innerHTML = `<b>${n} selected</b>${n ? '<small class="hint"> · all copies of each leave</small>' : ''}<div class="chips" style="flex-wrap:wrap;padding:6px 0 0">${n ? REASONS.filter(r => r[0] !== 'mistake').map(([k, l]) => `<button data-act="bulk-rm" data-r="${esc(k)}">${l}</button>`).join('') : '<small class="hint">Tick items, then pick what happened to them.</small>'}</div>`;
+  document.body.appendChild(bar);
+}
+function soonView() {
+  const el = $('#soon'); if (!el) return;
+  const list = soonItems();
+  const noDate = ITEMS.filter(b => catOf(b.cat).expiry && !effExpiry(b));
+  const exp = list.filter(b => daysUntil(effExpiry(b)) < 0), upcoming = list.filter(b => daysUntil(effExpiry(b)) >= 0);
+  el.innerHTML = `<button class="btn sm" data-tab="home">← This week</button><h2>Use it up soon</h2>` +
+    (!list.length ? `<div class="verdict own"><h3>Nothing expiring in the next ${cfg.warn} days 🎉</h3></div>` : '') +
+    (exp.length ? `<h3 style="margin-top:12px">Expired (${exp.length})</h3>` + exp.map(b => row(b, { used: true })).join('') : '') +
+    (upcoming.length ? `<h3 style="margin-top:12px">Coming up (${upcoming.length})</h3>` + upcoming.map(b => row(b, { used: true })).join('') : '') +
+    (noDate.length ? `<details><summary>${noDate.length} item${noDate.length > 1 ? 's' : ''} in expiry categories have no date yet</summary>${noDate.slice(0, 80).map(b => row(b)).join('')}</details>` : '') +
+    `<p class="hint">Tap “Used up” or “Used one” when it’s gone (or tossed). You can undo it. Change the warning window under More.</p>`;
+}
+function moreView() {
+  const el = $('#more'); if (!el) return;
+  const g = dupeGroups(), counts = {}; ITEMS.forEach(b => counts[b.cat] = (counts[b.cat] || 0) + 1);
+  const hidden = new Set(cfg.hidden || []);
+  const have = new Set(allCats().map(c => norm(c.name)));
+  el.innerHTML = `<h2>Doubles</h2>` + (g.length ? `<p class="hint">${g.length} things you have more than one of, whether as copies or separate entries. Tap to edit or remove.</p>` +
+      g.slice(0, 60).map(x => { const m = x.members[0]; return `<div class="card"><b>${esc(catOf(m.cat).icon)} ${esc(m.name)}</b> <span class="pill warn">×${x.qty}</span><br><small class="hint">${esc(m.sub)}</small>` +
+        x.members.map(b => `<div class="item" data-edit="${esc(b.id)}"><small>${esc(placeName(b.place))}${(b.qty || 1) > 1 ? ' · ×' + b.qty : ''}</small><span class="hint">edit ›</span></div>`).join('') + '</div>'; }).join('')
+      : '<div class="verdict own"><h3>No doubles found</h3><div class="hint">Either you’re clean or the catalog is still small. Check again as it grows.</div></div>') +
+    `<h2>Categories</h2><div class="card">` + allCats().map(c => `<div class="row" style="padding:5px 0"><span>${esc(c.icon)} ${esc(c.name)} <small class="hint">${counts[c.id] || 0}</small></span>
+      ${c.id === 'other' ? '' : `<button class="btn sm" data-hide="${esc(c.id)}">${hidden.has(c.id) ? 'Show' : 'Hide'}</button>`}
+      ${c.custom && !counts[c.id] ? `<button class="btn sm danger" data-delcat="${esc(c.id)}">Delete</button>` : ''}</div>`).join('') + `</div>
+    <div class="card"><b>Add a category</b><p class="hint" style="margin:2px 0 8px">One tap for common ones:</p><div class="chips" style="flex-wrap:wrap">${PRESETS.filter(p => !have.has(norm(p.name))).map((p, i) => `<button data-preset="${PRESETS.indexOf(p)}">${esc(p.icon)} ${esc(p.name)}</button>`).join('') || '<small class="hint">All suggestions added.</small>'}</div>
+      <details><summary>Or make your own</summary><div style="display:grid;gap:8px;margin-top:8px">
+      <div class="row"><input id="nc-icon" value="📦" style="max-width:70px;text-align:center"><input id="nc-name" placeholder="Category name (e.g. Board games)"></div>
+      <input id="nc-fields" placeholder="Extra things to track, comma separated (optional): Size, Color">
+      <label style="display:flex;gap:8px;align-items:center;margin:0"><input type="checkbox" id="nc-exp" style="width:auto"> Has an expiry date</label>
+      <button class="btn" data-act="newcat">Create category</button></div></details></div>
+    <h2>Places</h2><div class="card">` + places().map(p => `<div class="row" style="padding:4px 0"><input data-pn="${esc(p.id)}" value="${esc(p.name)}">${p.id !== 'inbox' && !ITEMS.some(b => b.place === p.id) ? `<button class="btn sm danger" data-delplace="${esc(p.id)}">Delete</button>` : ''}</div>`).join('') + `
+      <div class="row" style="margin-top:8px"><input id="np-name" placeholder="New place (e.g. Closet, top shelf)"><button class="btn" data-act="addplace">Add</button></div></div>
+    <h2>Settings</h2><div class="card"><label>Warn me about expiry this far ahead</label>
+      <select id="warn">${[14, 30, 60, 90, 180].map(n => `<option value="${n}" ${n === cfg.warn ? 'selected' : ''}>${n} days</option>`).join('')}</select></div>
+<div class="card"><label>Call a clothing piece “not worn lately” after</label>
+      <select id="wd">${[30, 60, 90, 180, 365].map(n => `<option value="${n}" ${n === (cfg.wornDays || 90) ? 'selected' : ''}>${n} days</option>`).join('')}</select></div>
+    ${syncHTML()}${removedHTML()}
+    <h2>Backup</h2><div class="card"><button class="btn block" data-act="export" style="margin-top:0">⬇️ Export catalog (CSV)</button><button class="btn block" data-act="export-outfits">⬇️ Export outfit log (CSV)</button>
+      <button class="btn block" data-act="backup-json">💾 Save a full backup file (.json)</button><button class="btn block" data-act="restore-json">📂 Restore or merge a backup file</button>
+      <small class="hint">The backup file holds everything (items, outfits, removed log, settings). Restoring merges it in and never deletes your newer edits. It’s also how you move your catalog between this page and the offline app.</small><div id="exp"></div></div>`;
+}
+
+/* ---------- sprint mode ---------- */
+let spTimer = null;
+function sprintCardHTML() {
+  if (V.sprint && !V.sprint.done) return `<div class="verdict own"><h3>🏃 Sprint in progress: ${V.sprint.n} added</h3><button class="btn pri sm" data-act="sp-resume">Resume</button></div>`;
+  const last = (cfg.sprints || []).slice(-1)[0];
+  return `<div class="card"><b>🏃 Sprint mode</b><p class="hint" style="margin:4px 0 8px">Rapid-fire cataloging, one shelf at a time. Type a name, press Enter, repeat.${last ? ` Last time: ${last.n} things in ${last.m} min.` : ''}</p><button class="btn pri" data-act="sp-setup">Start a sprint</button></div>`;
+}
+function sprintBegin(o) {
+  const cat = o.cat || 'books';
+  V.sprint = { cat, place: o.place || 'inbox', mins: o.mins || 0, goal: !!o.goal, started: Date.now(), n: 0, last: [], upShown: false, sig: '' };
+  V.aplace = V.sprint.place; V.acat = cat;
+  clearInterval(spTimer); spTimer = setInterval(() => { if (V.tab === 'sprint') sprintUpdate(); }, 1000);
+}
+function sprintView() {
+  const el = $('#sprint'); if (!el) return;
+  const s = V.sprint;
+  if (s && s.done) {
+    el.innerHTML = `<h2>${s.done.n ? 'Nice work 🎉' : 'No worries 💛'}</h2><div class="card" style="text-align:center"><div style="font-size:44px;font-weight:700">${s.done.n}</div><div class="hint">${s.done.n ? `things cataloged in ${s.done.m} min` : 'Nothing added this time. We’ll do it another time.'}</div></div>
+      <button class="btn pri block" data-act="sp-setup">Start another sprint</button><button class="btn block" data-tab="home">Back to This week</button>`;
+    return;
+  }
+  if (!s) {
+    const u = V.spSetup || (V.spSetup = { cat: V.acat !== 'auto' ? V.acat : 'books', place: V.aplace, mins: 20, goal: false });
+    el.innerHTML = `<h2>🏃 Sprint</h2><div class="card"><label>What are you cataloging?</label><select id="sp-cat">${catOptions(u.cat)}</select>
+      <label style="margin-top:10px">Where does it live?</label><select id="sp-place">${placeOptions(u.place)}</select>
+      <input id="sp-newplace" placeholder="…or a new place (e.g. Living room, tall shelf)" style="margin-top:6px">
+      <label style="margin-top:10px">Time box</label><select id="sp-mins">${[10, 20, 30, 0].map(m => `<option value="${m}" ${m === u.mins ? 'selected' : ''}>${m ? m + ' minutes' : 'No timer'}</option>`).join('')}</select>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="sp-goal" style="width:auto" ${u.goal ? 'checked' : ''}> Show a rough count toward my estimate (hidden by default)</label></div>
+      <button class="btn pri block" data-act="sp-start">Start</button>
+      <p class="hint">Stop whenever you like. Everything you add stays added, even if you quit after one.</p>`;
+    return;
+  }
+  const c = catOf(s.cat);
+  el.innerHTML = `<div class="card" style="text-align:center"><div style="font-size:52px;font-weight:700;line-height:1.1" id="spn">${s.n}</div>
+      <div class="hint">added this sprint · ${esc(c.icon)} ${esc(c.name)} → ${esc(placeName(s.place))}</div><div class="hint" id="spt"></div><div class="hint" id="spg"></div></div>
+    <div id="review"></div>
+    <input id="sq" class="big" placeholder="Name - Author   (Enter to add · x3 for copies)" autocomplete="off">
+    <div id="spnote"></div>
+    <div class="row" style="margin:10px 0">${V.smart ? '<button class="btn" data-act="photo-add">📷 Photos</button>' : ''}${window.STANDALONE ? '<button class="btn" data-act="scan-add">📷 Scan</button>' : ''}<button class="btn" data-act="sp-shelf">Change place</button></div>
+    <div id="splast"></div>
+    <button class="btn block" data-act="sp-finish">Finish sprint</button>`;
+  s.sig = ''; sprintUpdate(); const q = $('#sq'); if (q) q.focus();
+}
+function sprintUpdate() {
+  const s = V.sprint; if (!s || s.done) return;
+  const n = $('#spn'); if (!n) return;
+  n.textContent = s.n;
+  const t = $('#spt');
+  if (t) {
+    if (!s.mins) t.textContent = '';
+    else { const left = Math.round(s.mins * 60 - (Date.now() - s.started) / 1000); t.textContent = left > 0 ? `${Math.floor(left / 60)}:${pad(left % 60)} left` : 'Time’s up. Stop here or keep going; both are fine.'; if (left <= 0 && !s.upShown) { s.upShown = true; const note = $('#spnote'); if (note) note.innerHTML = '<div class="verdict maybe"><b>Time’s up 🎉</b><div class="row" style="margin-top:8px"><button class="btn sm" data-act="sp-plus10">10 more minutes</button><button class="btn sm pri" data-act="sp-finish">Finish</button></div></div>'; } }
+  }
+  const g = $('#spg'), est = (cfg.est || {})[s.cat];
+  if (g) g.textContent = s.goal && est ? `${ITEMS.filter(b => b.cat === s.cat).length} of roughly ${est} ${catOf(s.cat).name.toLowerCase()} cataloged so far` : '';
+  const sig = s.last.slice(-5).join(',') + '|' + ITEMS.length;
+  if (sig !== s.sig) {
+    s.sig = sig; const l = $('#splast');
+    if (l) l.innerHTML = s.last.slice(-5).reverse().map(id => ITEMS.find(b => b.id === id)).filter(Boolean).map(b => `<div class="item" data-edit="${esc(b.id)}"><div><b>${esc(b.name)}</b><small>${esc(b.sub)}</small></div><button class="btn sm" data-act="sp-undo" data-id="${esc(b.id)}">Undo</button></div>`).join('');
+  }
+}
+function sprintCommit(c, opts = {}) {
+  const s = V.sprint; if (!s || s.done) return { status: 'none' };
+  const cand = { name: (c.name || '').trim(), sub: c.sub || '', ident: c.ident || '', qty: c.qty || 1, cat: c.newCat ? '' : (c.cat || s.cat), newCat: c.newCat || '', expiry: '', pet: '' };
+  const m = cand.cat ? findMatches(cand) : [], g = cand.cat ? findRemoved(cand) : null, note = $('#spnote');
+  if (m.length) {
+    s.pending = { cand, dupe: m[0].id };
+    if (!opts.auto && note) note.innerHTML = `<div class="verdict maybe"><b>You already have “${esc(m[0].name)}”</b> <small class="hint">(${esc(placeName(m[0].place))})</small><div class="row" style="margin-top:8px"><button class="btn sm" data-act="sp-plus">Add +1 copy</button><button class="btn sm" data-act="sp-skip">Skip</button></div></div>`;
+    return { status: 'dupe', name: m[0].name, where: placeName(m[0].place) };
+  }
+  if (g) {
+    s.pending = { cand, dupe: '' };
+    if (!opts.auto && note) note.innerHTML = `<div class="verdict maybe"><b>⚠️ You ${esc(g.reason)} “${esc(g.name)}” on ${esc(prettyDate(g.date))}</b><div class="row" style="margin-top:8px"><button class="btn sm" data-act="sp-addany">Add anyway</button><button class="btn sm" data-act="sp-skip">Skip</button></div></div>`;
+    return { status: 'gone', name: g.name, reason: g.reason, date: g.date };
+  }
+  const unknown = !cand.name;
+  if (unknown) cand.name = cand.ident ? `Unknown (${cand.ident})` : 'Unnamed item';
+  const r = addRows([{ ...cand, dupe: '' }], s.place);
+  if (note) note.innerHTML = '';
+  return { status: unknown ? 'unknown' : 'added', name: cand.name, ids: r.ids };
+}
+function sprintAdd(text) {
+  let qty = 1, l = (text || '').trim(); if (!l) return null;
+  l = l.replace(/\s*[x×]\s*(\d+)\s*$/i, (_, n) => { qty = +n; return ''; });
+  const [nm, ...rest] = l.split(/\s+[-–—]\s+/);
+  return sprintCommit({ name: nm.trim(), sub: rest.join(' - ').trim(), qty });
+}
+
+/* ---------- this week, removals, sync card ---------- */
+const REASONS = [['donated', '🎁 Donated'], ['returned', '↩️ Returned'], ['sold', '💵 Sold'], ['gave away', '🤝 Gave away'], ['tossed', '🗑️ Tossed'], ['used up', '✅ Used up'], ['mistake', '✏️ Added by mistake']];
+const NOFLAG = ['used up', 'mistake'];
+function pickRy(date) {
+  const base = 'r' + date.slice(0, 4) + date.slice(5, 7), c = {};
+  REMOVED.forEach(r => { c[r.ry] = (c[r.ry] || 0) + 1; });
+  let n = 0; while ((c[base + '_' + n] || 0) >= 150) n++;
+  return base + '_' + n;
+}
+const findRemoved = c => REMOVED.filter(r => !NOFLAG.includes(r.reason) && same(c, r)).sort((a, b) => b.date.localeCompare(a.date))[0] || null;
+function removedSearch(qs) {
+  const toks = norm(qs).split(' ').filter(Boolean); if (!toks.length) return [];
+  return REMOVED.filter(r => !NOFLAG.includes(r.reason) && toks.every(t => norm(r.name + ' ' + r.sub).includes(t))).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
+}
+function removeItems(list, reason, qtyMap = {}) {
+  const date = todayStr(), touched = new Set(), rys = new Set(), snaps = []; let total = 0;
+  for (const b of list) {
+    const have = b.qty || 1, n = Math.max(1, Math.min(qtyMap[b.id] || have, have)), whole = n >= have, rid = newId(), ry = pickRy(date);
+    const before = { ...b, x: { ...(b.x || {}) } };
+    REMOVED.push({ rid, id: b.id, name: b.name, sub: b.sub, ident: b.ident, cat: b.cat, reason, date, qty: n, ry, whole, it: { ...strip(b), x: { ...(b.x || {}) }, qty: n } });
+    if (whole) ITEMS = ITEMS.filter(x => x.id !== b.id); else b.qty = have - n;
+    touched.add(b.ck); rys.add(ry); snaps.push({ before, rid, whole }); total += n;
+  }
+  saveChunks(touched); saveRemoved(rys); refresh();
+  const label = ((REASONS.find(r => r[0] === reason) || [0, reason])[1]).replace(/^\S+\s/, '').toLowerCase();
+  toast(`${total} ${label}`, () => {
+    for (const s of snaps) {
+      REMOVED = REMOVED.filter(r => r.rid !== s.rid);
+      if (s.whole) ITEMS.push(s.before); else { const cur = ITEMS.find(x => x.id === s.before.id); if (cur) cur.qty = s.before.qty; }
+    }
+    saveChunks(touched); saveRemoved(rys); refresh();
+  });
+}
+function removedHTML() {
+  const list = [...REMOVED].filter(r => r.reason !== 'mistake').sort((a, b) => b.date.localeCompare(a.date) || b.rid.localeCompare(a.rid));
+  return `<h2>Removed items</h2><div class="card"><p class="hint" style="margin-top:0">Things you donated, returned, sold, or tossed. I use this to warn you if you try to add them again.</p>` +
+    (list.length ? list.slice(0, 40).map(r => `<div class="row" style="padding:6px 0;border-top:1px solid var(--line)"><div><b>${esc(catOf(r.cat).icon)} ${esc(r.name)}</b><br><small class="hint">${esc(r.reason)} · ${esc(prettyDate(r.date))}${r.qty > 1 ? ' · ×' + r.qty : ''}</small></div><div style="display:flex;gap:6px;flex:0 0 auto"><button class="btn sm" data-act="putback" data-id="${esc(r.rid)}">Put back</button><button class="btn sm danger" data-act="forget" data-id="${esc(r.rid)}">Forget</button></div></div>`).join('') : '<small class="hint">Nothing removed yet.</small>') + '</div>';
+}
+function syncHTML() {
+  if (window.STANDALONE) return window.standaloneSyncHTML ? window.standaloneSyncHTML() : '';
+  return `<h2>Sync &amp; offline</h2><div class="card"><div id="syncdetail" class="hint" style="margin-bottom:8px">${esc(syncText())}</div>
+    <p class="hint" style="margin:0 0 8px">Your catalog belongs to your Claude account, so it appears on your phone, iPad, and computer when you open this page signed in. The latest copy is also kept in each browser. If you lose signal you can keep adding and editing, and changes sync when you’re back online. Open the page once on each device while online first.</p>
+    <button class="btn block" data-act="sync-now" style="margin:0">🔄 Sync now</button></div>`;
+}
+function weekView() {
+  const el = $('#week'); if (!el) return;
+  if (!loaded) { el.innerHTML = '<div class="busy">Loading your catalog…</div>'; return; }
+  if (!ITEMS.length) { el.innerHTML = '<h2>This week</h2><div class="verdict own"><h3>Welcome 👋</h3><div class="hint">Start small: one shelf, one drawer, or the tea cabinet. Everything here fills in as you add things. There’s no deadline.</div></div><button class="btn pri block" data-tab="add">➕ Add your first things</button>'; return; }
+  const soon = soonItems(), expired = soon.filter(b => daysUntil(effExpiry(b)) < 0), urgent = soon.filter(b => { const n = daysUntil(effExpiry(b)); return n >= 0 && n <= 7; });
+  const cl = clothesList(), ws = wornStats(), wd = cfg.wornDays || 90;
+  const stale = cl.filter(b => ws[b.id] && -daysUntil(ws[b.id].last) > wd).sort((a, b) => ws[a.id].last.localeCompare(ws[b.id].last));
+  const dupes = dupeGroups(), pets = ITEMS.filter(b => b.pet === 'check'), unsorted = ITEMS.filter(b => !b.place || b.place === 'inbox');
+  const noDate = ITEMS.filter(b => catOf(b.cat).expiry && !effExpiry(b)).length;
+  const wk = Date.now() - 7 * 864e5, addedWk = ITEMS.filter(b => b.added && Date.parse(b.added) >= wk).length, loggedToday = OUTFITS.some(o => o.date === todayStr());
+  let one = null;
+  if (expired[0]) one = ['Past its date. Use it up or toss it:', expired[0], { used: true }];
+  else if (urgent[0]) one = ['Use this up first:', urgent[0], { used: true }];
+  else if (stale[0]) one = ['Haven’t worn this in a while. Wear it this week?', stale[0], { wear: true }];
+  else if (unsorted[0]) one = [`${unsorted.length} thing${unsorted.length > 1 ? 's have' : ' has'} no home yet. Give this one a place:`, unsorted[0], {}];
+  else if (dupes[0]) one = ['You have more than one of this:', dupes[0].members[0], {}];
+  const card = (title, body, foot = '') => `<div class="card"><b>${title}</b>${body}${foot}</div>`;
+  let h = `<h2>This week</h2><p class="hint" style="margin-top:-6px">${esc(prettyDate(todayStr()))}${addedWk ? ` · you cataloged ${addedWk} thing${addedWk > 1 ? 's' : ''} this week 🎉` : ''}</p>`;
+  h += one ? `<div class="verdict own"><h3>One small thing</h3><div class="hint" style="margin-bottom:6px">${esc(one[0])}</div>${row(one[1], one[2])}</div>` : '<div class="verdict own"><h3>Nothing needs you right now 🎉</h3></div>';
+  h += sprintCardHTML();
+  const l7 = [...expired, ...urgent];
+  h += card('⏳ Use up soon', l7.length ? l7.slice(0, 5).map(b => row(b, { used: true })).join('') : '<p class="hint" style="margin:6px 0 0">Nothing expiring in the next 7 days.</p>', `<button class="btn sm" style="margin-top:6px" data-tab="soon">Everything expiring in ${cfg.warn} days (${soon.length})</button>`);
+  if (cl.length) h += card('👗 Closet', `<p class="hint" style="margin:6px 0">${loggedToday ? '✓ You logged an outfit today.' : 'No outfit logged today yet.'}${stale.length ? ` ${stale.length} piece${stale.length > 1 ? 's' : ''} not worn in ${wd}+ days.` : ''}</p>${stale.slice(0, 3).map(b => row(b, { wear: true })).join('')}`, `<button class="btn sm" style="margin-top:6px" data-act="wear-open">Log what I wore</button> <button class="btn sm" data-tab="closet">Wear check</button>`);
+  if (dupes.length) h += card('👯 Doubled up', dupes.slice(0, 3).map(g => { const m = g.members[0]; return `<div class="item" data-edit="${esc(m.id)}"><div><b>${esc(catOf(m.cat).icon)} ${esc(m.name)}</b><small>${g.qty} total${g.members.length > 1 ? ' in ' + g.members.length + ' entries' : ''}</small></div><span class="pill warn">×${g.qty}</span></div>`; }).join(''), `<button class="btn sm" style="margin-top:6px" data-tab="more">See all doubles (${dupes.length})</button>`);
+  if (pets.length) h += card('🐾 Cat check', `<p class="hint" style="margin:6px 0">${pets.length} item${pets.length > 1 ? 's' : ''} flagged as possibly harmful to the cats. Keep them out of reach.</p>${pets.slice(0, 4).map(b => row(b)).join('')}`, pets.length > 4 ? `<button class="btn sm" style="margin-top:6px" data-act="goto-browse" data-f="pet">See all ${pets.length}</button>` : '');
+  const tidy = [];
+  if (unsorted.length) tidy.push(`<div class="row" style="padding:5px 0"><span>${unsorted.length} in “Unsorted”</span><button class="btn sm" data-act="goto-browse" data-f="unsorted">Give them a home</button></div>`);
+  if (noDate) tidy.push(`<div class="row" style="padding:5px 0"><span>${noDate} with no expiry date</span><button class="btn sm" data-tab="soon">Add dates</button></div>`);
+  if (tidy.length) h += card('🧹 Tidy-up (optional)', tidy.join(''));
+  el.innerHTML = h + `<p class="hint">${esc(syncText())}</p>`;
+}
+
+/* ---------- closet: worn tracking & outfits ---------- */
+const P = { sel: new Set(), q: '' };
+const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const clothesList = () => ITEMS.filter(b => b.cat === 'clothes');
+function wornStats() {
+  if (WS) return WS;
+  const m = {};
+  for (const o of OUTFITS) for (const x of o.its) { const w = m[x.i] || (m[x.i] = { last: '', n: 0 }); w.n++; if (o.date > w.last) w.last = o.date; }
+  return (WS = m);
+}
+function wornShort(b) {
+  const w = wornStats()[b.id]; if (!w) return 'never logged';
+  const n = -daysUntil(w.last); return n <= 0 ? 'worn today' : `worn ${n}d ago`;
+}
+const prettyDate = s => { const d = parseD(s); return d ? d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' }) : s; };
+const nameOfId = (id, fallback) => (ITEMS.find(b => b.id === id) || {}).name || ((fallback || 'item') + ' (removed)');
+const itemName = x => nameOfId(x.i, x.n);
+function partnersOf(id) {
+  const m = {};
+  for (const o of OUTFITS) if (o.its.some(x => x.i === id)) for (const x of o.its) if (x.i !== id) { (m[x.i] = m[x.i] || { x, n: 0 }).n++; }
+  return Object.values(m).sort((a, b) => b.n - a.n);
+}
+function wearInfoHTML(b) {
+  if (b.cat !== 'clothes') return '';
+  const w = wornStats()[b.id], p = partnersOf(b.id).slice(0, 3);
+  return `<div class="card" style="margin:6px 0"><small class="hint">${w ? `Worn ${w.n} time${w.n > 1 ? 's' : ''}, last ${esc(prettyDate(w.last))}` : 'Not logged as worn yet'}${p.length ? `<br>Often with: ${p.map(z => esc(itemName(z.x)) + ' (' + z.n + ')').join(', ')}` : ''}</small>
+    <div><button class="btn sm" style="margin-top:6px" data-act="wear-open" data-id="${esc(b.id)}">👗 I wore this</button></div></div>`;
+}
+function closetView() {
+  const el = $('#closet'); if (!el) return;
+  const cl = clothesList(), ws = wornStats(), wd = cfg.wornDays || 90;
+  const seg = [['wear', 'Wear check'], ['outfits', 'Outfits'], ['pairs', 'Pairings']];
+  let h = `<h2>Closet</h2><button class="btn pri block" data-act="wear-open">👗 Log what I wore</button>
+    <div class="chips">${seg.map(([k, l]) => `<button data-act="ctab" data-v="${k}" class="${V.ctab === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  if (V.ctab === 'wear') {
+    if (!cl.length) h += '<div class="verdict maybe"><h3>No clothes cataloged yet</h3><div class="hint">Add some under Add → Clothes (a photo of a rack or drawer works), then log what you wear here.</div></div>';
+    else {
+      const recent = [], stale = [], never = [];
+      for (const b of cl) { const w = ws[b.id]; if (!w) never.push(b); else if (-daysUntil(w.last) <= wd) recent.push(b); else stale.push(b); }
+      stale.sort((a, b) => ws[a.id].last.localeCompare(ws[b.id].last));
+      const first = OUTFITS.reduce((m, o) => o.date < m ? o.date : m, '9999-99-99');
+      h += `<div class="verdict own"><h3>${recent.length} of ${cl.length} pieces worn in the last ${wd} days</h3><div class="hint">${OUTFITS.length ? 'You started logging ' + esc(prettyDate(first)) + '. “Never logged” only means not logged yet, so give it a few weeks before judging anything.' : 'Start logging and this fills in. Even a rough log shows your real rotation.'}</div></div>`;
+      h += `<h3 style="margin-top:12px">Not worn in ${wd}+ days (${stale.length})</h3>` + (stale.slice(0, 60).map(b => row(b, { wear: true })).join('') || '<p class="hint">None yet.</p>');
+      h += `<details><summary>Never logged (${never.length})</summary>${never.slice(0, 80).map(b => row(b, { wear: true })).join('')}</details>`;
+      h += `<details><summary>In rotation (${recent.length})</summary>${recent.slice(0, 80).map(b => row(b, { wear: true })).join('')}</details>`;
+    }
+  } else if (V.ctab === 'outfits') {
+    const os = [...OUTFITS].sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+    h += os.length ? os.slice(0, 40).map(o => `<div class="card"><b>${esc(prettyDate(o.date))}</b>${o.name ? ' · ' + esc(o.name) : ''}<div class="hint">${o.its.map(x => esc(itemName(x))).join(' + ')}</div>
+      <div class="row" style="margin-top:8px"><button class="btn sm" data-act="wear-again" data-id="${esc(o.id)}">Wear again today</button><button class="btn sm danger" data-act="del-outfit" data-id="${esc(o.id)}">Delete</button></div></div>`).join('')
+      : '<div class="verdict maybe"><h3>No outfits yet</h3><div class="hint">Tap “Log what I wore” and pick the pieces. Takes about 10 seconds.</div></div>';
+  } else {
+    const pairs = {}, sets = {}, names = {};
+    for (const o of OUTFITS) {
+      const ids = [...new Set(o.its.map(x => x.i))].sort(); o.its.forEach(x => { names[x.i] = itemName(x); });
+      for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) { const k = ids[i] + '|' + ids[j]; pairs[k] = (pairs[k] || 0) + 1; }
+      if (ids.length > 1) { const k = ids.join('|'); sets[k] = (sets[k] || 0) + 1; }
+    }
+    const pl = Object.entries(pairs).sort((a, b) => b[1] - a[1]).slice(0, 12);
+    const sl = Object.entries(sets).filter(([, n]) => n > 1).sort((a, b) => b[1] - a[1]).slice(0, 8);
+    const top = Object.entries(ws).sort((a, b) => b[1].n - a[1].n).slice(0, 10);
+    if (!OUTFITS.length) h += '<div class="verdict maybe"><h3>Nothing to compare yet</h3><div class="hint">Log a few outfits with two or more pieces and your pairings show up here.</div></div>';
+    else {
+      h += `<h3 style="margin-top:12px">Pieces you wear together most</h3>` + (pl.length ? pl.map(([k, n]) => { const [a, b] = k.split('|'); return `<div class="item" style="cursor:default"><div><b>${esc(nameOfId(a, names[a]))}</b><small>with ${esc(nameOfId(b, names[b]))}</small></div><span class="pill">${n}×</span></div>`; }).join('') : '<p class="hint">Log outfits with 2+ pieces to see pairings.</p>');
+      h += `<h3 style="margin-top:16px">Whole outfits you repeated</h3>` + (sl.length ? sl.map(([k, n]) => `<div class="item" style="cursor:default"><div><small>${esc(k.split('|').map(id => nameOfId(id, names[id])).join(' + '))}</small></div><span class="pill warn">${n}×</span></div>`).join('') : '<p class="hint">No repeats yet.</p>');
+      h += `<h3 style="margin-top:16px">Most-worn pieces</h3>` + top.map(([id, w]) => `<div class="item" style="cursor:default"><div><b>${esc(nameOfId(id, names[id]))}</b><small>last ${esc(prettyDate(w.last))}</small></div><span class="pill">${w.n}×</span></div>`).join('');
+    }
+  }
+  el.innerHTML = h;
+}
+function openPicker({ pre, from } = {}) {
+  closePicker();
+  P.sel = new Set(from ? from.its.map(x => x.i).filter(id => ITEMS.some(b => b.id === id)) : pre ? [pre] : []); P.q = '';
+  const bg = document.createElement('div'); bg.id = 'pbg';
+  bg.innerHTML = `<div id="psheet"><h2 style="margin-top:0">What did you wear?</h2><div id="pchips" class="chips" style="flex-wrap:wrap"></div>
+    <input id="pq" placeholder="Search your clothes…" autocomplete="off"><div id="plist" style="margin:8px 0"></div>
+    <div class="row"><div><label>Date</label><input id="pdate" type="date" value="${esc(todayStr())}"></div><div><label>Name (optional)</label><input id="pname" placeholder="Work day, date night…" value="${esc(from && from.name || '')}"></div></div>
+    <div class="row" style="margin-top:10px"><button class="btn pri" data-act="p-save">Save outfit</button><button class="btn" data-act="p-cancel">Cancel</button></div></div>`;
+  document.body.appendChild(bg); pickerRender();
+}
+const closePicker = () => $('#pbg')?.remove();
+function pickerRender() {
+  const chips = $('#pchips'), list = $('#plist'); if (!chips) return;
+  chips.innerHTML = [...P.sel].map(id => { const b = ITEMS.find(x => x.id === id); return b ? `<button data-act="p-rm" data-id="${esc(id)}">${esc(b.name)} ✕</button>` : ''; }).join('') || '<small class="hint">Tap pieces below to add them.</small>';
+  const ws = wornStats(), all = clothesList();
+  let cl = P.q.trim() ? textSearch(P.q, all) : all;
+  cl = [...cl].sort((a, b) => (P.sel.has(b.id) - P.sel.has(a.id)) || ((ws[b.id]?.last || '').localeCompare(ws[a.id]?.last || '')) || norm(a.name).localeCompare(norm(b.name)));
+  list.innerHTML = !all.length ? '<p class="hint">No clothes cataloged yet. Add some under Add → Clothes first.</p>' :
+    cl.slice(0, 40).map(b => `<label class="pk"><input type="checkbox" data-pk="${esc(b.id)}" ${P.sel.has(b.id) ? 'checked' : ''}><span>${esc(b.name)}<small>${esc([b.sub, (b.x || {}).color, wornShort(b)].filter(Boolean).join(' · '))}</small></span></label>`).join('') + (cl.length > 40 ? '<small class="hint">Keep typing to narrow it down…</small>' : '');
+}
+function savePicker() {
+  if (!P.sel.size) return toast('Pick at least one piece');
+  const date = $('#pdate').value || todayStr(), name = $('#pname').value.trim();
+  const its = [...P.sel].map(id => { const b = ITEMS.find(x => x.id === id); return b ? { i: id, n: String(b.name).slice(0, 40) } : null; }).filter(Boolean);
+  const oy = 'y' + date.slice(0, 4) + (+date.slice(5, 7) <= 6 ? 'a' : 'b');
+  OUTFITS.push({ id: newId(), date, name, its, oy }); WS = null;
+  saveOutfits(new Set([oy])); closePicker(); refresh(); toast(`Logged ${its.length} piece${its.length > 1 ? 's' : ''}`);
+}
+
+/* ---------- review panel (photos / lists) ---------- */
+const resolveCatSel = r => r.cat || ('new:' + r.newCat);
+function reviewPanel() {
+  const el = $('#review'); if (!el) return;
+  const r = V.review;
+  if (!r) { el.innerHTML = ''; return; }
+  if (r === 'busy') { el.innerHTML = '<div class="card busy">Working on it… this can take 10–20 seconds.</div>'; return; }
+  if (r.err) { el.innerHTML = `<div class="verdict maybe">${esc(r.err)}</div>`; return; }
+  if (!r.rows.length) { el.innerHTML = '<div class="verdict maybe">Couldn’t spot anything. Try getting closer, adding light, or typing it.</div>'; return; }
+  const n = r.rows.filter(x => x.sel).length;
+  el.innerHTML = `<div class="card"><b>Found ${r.rows.length}. Check them over.</b><p class="hint" style="margin:2px 0 6px">Fix anything that’s off. Things you already have, or removed before, are unticked; tick to add them anyway.</p>` +
+    r.rows.map((x, i) => {
+      const sel = resolveCatSel(x), isNew = String(sel).startsWith('new:'), cat = isNew ? null : catOf(sel);
+      const showExp = (cat && cat.expiry) || x.expiry || (isNew && /food|pantry|medic|vitamin|cat sup/i.test(x.newCat));
+      return `<div class="rv ${i ? '' : 'first'}"><input type="checkbox" data-rv="${i}" ${x.sel ? 'checked' : ''}>
+        <div class="f"><div class="f3"><input data-rn="${i}" value="${esc(x.name)}" placeholder="Name"><input data-rq="${i}" type="number" min="1" value="${x.qty || 1}" title="How many"></div>
+        <input data-rs="${i}" value="${esc(x.sub)}" placeholder="Brand / author / artist (optional)">
+        <select data-rc="${i}">${isNew ? `<option value="${esc(sel)}" selected>➕ New category: ${esc(x.newCat)}</option>` : ''}${catOptions(isNew ? '' : sel)}</select>
+        ${showExp ? `<div><label>Expires (optional)</label><input data-re="${i}" type="date" value="${esc(x.expiry || '')}"></div>` : ''}
+        <div>${x.dupe ? '<span class="pill ok">Already have</span> ' : ''}${x.gone ? `<span class="pill bad">⚠️ You ${esc(x.gone.reason)} this ${esc(prettyDate(x.gone.date))}</span> ` : ''}${x.pet === 'check' ? '<span class="pill bad">🐾 cat check</span> ' : ''}${x.confidence === 'low' ? '<span class="pill warn">Low confidence</span>' : ''}</div></div></div>`;
+    }).join('') +
+    `<div class="row" style="margin-top:8px"><button class="btn pri" data-act="rv-add">Add selected (<span id="rvn">${n}</span>)</button><button class="btn" data-act="rv-cancel">Cancel</button></div></div>`;
+  el.scrollIntoView({ block: 'start', behavior: 'smooth' });
+}
+
+/* ---------- Claude: photos & text ---------- */
+async function shrink(file) {
+  const bm = await createImageBitmap(file);
+  const sc = Math.min(1, 1600 / Math.max(bm.width, bm.height));
+  const c = document.createElement('canvas'); c.width = Math.round(bm.width * sc); c.height = Math.round(bm.height * sc);
+  c.getContext('2d').drawImage(bm, 0, 0, c.width, c.height);
+  return await new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('image')), 'image/jpeg', 0.85));
+}
+async function classify({ files = [], text = '', mode = 'many', forceCat = '' }) {
+  const sample = await use('sample');
+  const unavailable = 'Smart reading isn’t available in this view. You can still pick a category and type items in.';
+  if (!sample) throw new Error(unavailable);
+  const blobs = [], hints = [];
+  for (const f of files) {
+    blobs.push(await shrink(f));
+    if (mode === 'bar' && 'BarcodeDetector' in window) {
+      try { const d = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e'] }); const bm = await createImageBitmap(f); (await d.detect(bm)).forEach(x => hints.push(x.rawValue)); } catch {}
+    }
+  }
+  if (blobs.length) { try { const lim = await sample.limits?.(); if (lim && lim.images === false) throw new Error(unavailable); } catch (e) { if (e.message === unavailable) throw e; } }
+  const list = (forceCat ? [catOf(forceCat)] : cats()).map(c => `- ${c.id}: ${c.name}${c.fields && c.fields.length ? ' (details: ' + c.fields.map(f => f.l).join(', ') + ')' : ''}`).join('\n');
+  const prompt = `You are cataloging a person's home belongings.
+${blobs.length ? (mode === 'bar' ? 'The photo shows one item (label and/or barcode). Identify it.' : 'From the photo(s), list every distinct item you can identify (read spines, labels, packaging). If something appears more than once, give quantity > 1 instead of repeating it.') : 'Parse these lines the person typed or pasted. Each line is one item; honor a trailing quantity like "x3" or "2 bags".'}
+${text ? 'LINES:\n' + text : ''}
+${hints.length ? 'A barcode scanner detected: ' + hints.join(', ') + '.' : ''}
+Categories available:
+${list}
+${forceCat ? 'Every item belongs to the single category above.' : 'Pick the best category id for each item. If an item clearly fits none of them, use "other" but ALSO set "newCategory" to a short, natural category name (like "Pantry food", "Candles", "Dishware") so the person can add it.'}
+Return ONLY a JSON array, no prose. Each item: {"name": string, "sub": string (brand, author or artist, or ""), "ident": string (barcode/ISBN digits only, or ""), "qty": number (default 1), "category": category id, "newCategory": string or "", "expiry": "YYYY-MM-DD" or "" (ONLY if a date is printed; if only month/year, use the last day of that month), "pet": "check" or "", "confidence": "high"|"medium"|"low"}.
+Never invent items you cannot see or that were not typed. If unsure, give your best guess and use confidence "low". If you only have a barcode and don't know the product, leave name "" with confidence "low".
+Set "pet" to "check" ONLY for items commonly hazardous to cats (for example lilies and many houseplants, essential oils, scented candles and wax melts, yarn/string/ribbon/thread, xylitol or chocolate foods, human medicine). Otherwise leave "".`;
+  let out = await sample.json(prompt, blobs.length ? { images: blobs, modelTier: 'default', cache: false } : { modelTier: 'default', cache: false });
+  if (out && !Array.isArray(out)) out = out.items || out.books || [];
+  const ids = new Set(allCats().map(c => c.id));
+  return (Array.isArray(out) ? out : []).filter(x => x && typeof x === 'object').map(x => {
+    let cat = forceCat || (ids.has(x.category) ? x.category : 'other');
+    const newCat = !forceCat && cat === 'other' ? String(x.newCategory || '').trim() : '';
+    const ex = /^\d{4}-\d{2}-\d{2}$/.test(x.expiry || '') ? x.expiry : '';
+    return { name: String(x.name || '').trim(), sub: String(x.sub || '').trim(), ident: code(String(x.ident || '')), qty: Math.max(1, Math.round(+x.qty || 1)), cat: newCat ? '' : cat, newCat, expiry: ex, pet: x.pet === 'check' ? 'check' : '', confidence: x.confidence || 'medium' };
+  }).filter(x => x.name || x.ident);
+}
+function errMsg(e) {
+  return e?.code === 'not_granted' ? 'Smart reading wasn’t allowed. You can still pick a category and type items in.' :
+    e?.code === 'rate_limited' ? 'Slow down a moment, then try again.' : (e?.message || 'Couldn’t read that. Try again.');
+}
+async function photoFlow(files, mode, target) {
+  if (!files || !files.length) return;
+  const forceCat = target === 'add' && V.acat !== 'auto' ? V.acat : '';
+  if (target === 'check') { V.cres = 'busy'; checkResults(); } else { V.review = 'busy'; reviewPanel(); }
+  try {
+    const cands = await classify({ files: [...files], mode: target === 'check' ? 'bar' : mode, forceCat });
+    if (target === 'check') { V.cres = { cands }; checkResults(); }
+    else { V.review = { rows: prepRows(cands) }; reviewPanel(); }
+  } catch (e) {
+    if (target === 'check') { V.cres = { err: errMsg(e) }; checkResults(); } else { V.review = { err: errMsg(e) }; reviewPanel(); }
+  }
+}
+function prepRows(cands) {
+  return cands.map(c => { const m = c.cat ? findMatches(c) : [], g = c.cat ? findRemoved(c) : null; return { ...c, dupe: m[0]?.id || '', gone: g ? { reason: g.reason, date: g.date } : null, sel: !m.length && !g }; });
+}
+
+/* ---------- add / edit / remove ---------- */
+function ensureCat(name) {
+  const n = norm(name);
+  let c = allCats().find(x => norm(x.name) === n);
+  if (c) { if ((cfg.hidden || []).includes(c.id)) cfg.hidden = cfg.hidden.filter(h => h !== c.id); return c.id; }
+  const p = PRESETS.find(x => norm(x.name) === n);
+  const exp = p ? !!p.expiry : /food|pantry|medic|vitamin|cat sup|snack|spice|drink/i.test(name);
+  const id = 'c' + Date.now().toString(36);
+  cfg.cats.push({ id, name: p ? p.name : name, icon: p ? p.icon : '📦', sub: 'Brand', expiry: exp, custom: true, fields: ((p && p.fields) || []).map((l, i) => ({ k: 'f' + i, l })) });
+  return id;
+}
+function addRows(rows, placeId) {
+  const counts = ckCounts(), touched = new Set(); let added = 0, extra = 0; const ids = [];
+  const before = JSON.stringify(cfg.cats) + JSON.stringify(cfg.hidden);
+  for (const r of rows) {
+    let cat = r.cat;
+    if (!cat) { cat = ensureCat(r.newCat); }
+    else if (String(cat).startsWith('new:')) cat = ensureCat(cat.slice(4));
+    const probe = { name: r.name, sub: r.sub, ident: r.ident, cat };
+    const dupe = r.dupe && ITEMS.find(b => b.id === r.dupe && b.cat === cat) || null;
+    if (dupe) { dupe.qty = (dupe.qty || 1) + (r.qty || 1); touched.add(dupe.ck); extra += r.qty || 1; continue; }
+    const ck = pickCk(cat, counts);
+    const nid = newId(); ids.push(nid);
+    ITEMS.push({ id: nid, cat, name: r.name || '', sub: r.sub || '', ident: r.ident || '', qty: r.qty || 1, status: (catOf(cat).status || [])[0] || '', expiry: r.expiry || '', bought: '', price: '', place: placeId, notes: '', pet: r.pet || '', x: {}, added: new Date().toISOString(), ck });
+    touched.add(ck); added++;
+  }
+  if (before !== JSON.stringify(cfg.cats) + JSON.stringify(cfg.hidden)) saveCfg();
+  if (V.sprint && !V.sprint.done) { V.sprint.n += added + extra; V.sprint.last.push(...ids); }
+  saveChunks(touched); refresh();
+  return { added, extra, ids };
+}
+function openSheet(id) {
+  const b = ITEMS.find(x => x.id === id); if (!b) return;
+  const c = catOf(b.cat), have = b.qty || 1;
+  const petField = `<div><label>🐾 Cat safety</label><select id="e-pet"><option value="">Not checked</option><option value="safe" ${b.pet === 'safe' ? 'selected' : ''}>Cat-safe</option><option value="check" ${b.pet === 'check' ? 'selected' : ''}>⚠️ Check: may be harmful to cats</option></select><small class="hint">Your own note. For anything unsure, check the ASPCA poison list or ask your vet.</small></div>`;
+  const petMain = ['craft', 'cords', 'beauty', 'other'].includes(b.cat) || c.custom || b.pet;
+  const bg = document.createElement('div'); bg.id = 'sheetbg'; bg.dataset.id = id;
+  bg.innerHTML = `<div id="sheet"><h2 style="margin-top:0">${esc(c.icon)} Edit</h2>${wearInfoHTML(b)}<div class="g">
+    <div><label>Name</label><input id="e-name" value="${esc(b.name)}"></div>
+    <div><label>${esc(c.sub || 'Brand')}</label><input id="e-sub" value="${esc(b.sub)}"></div>
+    <div class="row"><div><label>How many</label><input id="e-qty" type="number" min="1" value="${b.qty || 1}"></div>
+      <div><label>Category</label><select id="e-cat">${catOptions(b.cat)}</select></div></div>
+    ${c.status ? `<div><label>Status</label><select id="e-status">${c.status.map(s => `<option ${s === b.status ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></div>` : ''}
+    ${c.expiry || b.expiry ? `<div><label>Expires / use by (printed date)</label><input id="e-exp" type="date" value="${esc(b.expiry)}"></div>` : ''}
+    ${c.expiry ? `<div class="row"><div><label>Date opened</label><input id="e-opened" type="date" value="${esc(b.opened || '')}"></div><div><label>Good for (months)</label><input id="e-pao" type="number" min="0" placeholder="12" value="${b.pao || ''}"></div></div>
+      <div><button class="btn sm" data-act="opened-today">Opened today</button> <small class="hint">The jar symbol on the package (like 12M) tells you how long it lasts once opened. The earlier of that and the printed date is what counts.</small></div>` : ''}
+    <div><label>Where is it?</label><select id="e-place">${placeOptions(b.place)}</select></div>${petMain ? petField : ''}</div>
+    <details><summary>More details</summary><div class="g">
+      ${petMain ? '' : petField}
+      <div><label>Barcode / ISBN</label><input id="e-ident" value="${esc(b.ident)}" inputmode="numeric"></div>
+      <div class="row"><div><label>Date bought</label><input id="e-bought" type="date" value="${esc(b.bought)}"></div><div><label>Price paid</label><input id="e-price" value="${esc(b.price)}" inputmode="decimal"></div></div>
+      ${(c.fields || []).map(f => `<div><label>${esc(f.l)}</label><input data-x="${esc(f.k)}" type="${f.t || 'text'}" value="${esc((b.x || {})[f.k] || '')}"></div>`).join('')}
+      ${!(c.expiry || b.expiry) ? `<div><label>Expires / use by (optional)</label><input id="e-exp" type="date" value=""></div>` : ''}
+      <div><label>Notes</label><input id="e-notes" value="${esc(b.notes)}"></div></div></details>
+    <div class="row"><button class="btn pri" data-act="e-save">Save</button><button class="btn" data-act="e-cancel">Cancel</button></div>
+    <div class="card" style="margin-top:14px"><b>Done with it?</b>
+      ${have > 1 ? `<div class="row" style="margin:8px 0"><label style="margin:0;flex:0 0 auto">How many are going?</label><input id="e-rmqty" type="number" min="1" max="${have}" value="1" style="max-width:90px"></div>` : ''}
+      <div class="chips" style="flex-wrap:wrap;margin-top:8px">${REASONS.map(([k, l]) => `<button data-act="rm" data-r="${esc(k)}">${l}</button>`).join('')}</div>
+      <small class="hint">It leaves your catalog, but I’ll remember it. If you try to add it again later, I’ll flag it. You can undo for a few seconds, or put it back later under More.</small></div></div>`;
+  document.body.appendChild(bg);
+}
+const closeSheet = () => $('#sheetbg')?.remove();
+function saveSheet() {
+  const id = $('#sheetbg').dataset.id, b = ITEMS.find(x => x.id === id); if (!b) return closeSheet();
+  const touched = new Set([b.ck]);
+  b.name = $('#e-name').value.trim(); b.sub = $('#e-sub').value.trim(); b.qty = Math.max(1, parseInt($('#e-qty').value) || 1);
+  b.place = $('#e-place').value; b.ident = code($('#e-ident').value) || $('#e-ident').value.trim();
+  b.bought = $('#e-bought').value; b.price = $('#e-price').value.trim(); b.notes = $('#e-notes').value.trim();
+  if ($('#e-status')) b.status = $('#e-status').value;
+  if ($('#e-pet')) b.pet = $('#e-pet').value;
+  if ($('#e-exp')) b.expiry = $('#e-exp').value;
+  if ($('#e-opened')) { b.opened = $('#e-opened').value; b.pao = Math.max(0, parseInt($('#e-pao').value) || 0); }
+  const x = { ...(b.x || {}) }; document.querySelectorAll('#sheet [data-x]').forEach(i => { x[i.dataset.x] = i.value.trim(); }); b.x = x;
+  const nc = $('#e-cat').value;
+  if (nc !== b.cat) { b.cat = nc; b.ck = pickCk(nc, ckCounts()); b.status = (catOf(nc).status || [])[0] || ''; touched.add(b.ck); }
+  saveChunks(touched); closeSheet(); refresh();
+}
+function useOne(b) {
+  const snap = b.qty;
+  if ((b.qty || 1) > 1) { b.qty--; saveChunks(new Set([b.ck])); refresh(); toast('One used', () => { b.qty = snap; saveChunks(new Set([b.ck])); refresh(); }); }
+  else removeItems([b], 'used up');
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', async e => {
+  const t = e.target.closest('[data-tab],[data-act],[data-edit],[data-used],[data-chip],[data-hide],[data-delcat],[data-preset],[data-delplace]');
+  if (!t) return;
+  const D = t.dataset;
+  if (D.tab) { V.tab = D.tab; V.cres = ''; skeleton(); return; }
+  if (D.used !== undefined) { e.stopPropagation(); const b = ITEMS.find(x => x.id === D.used); if (b) useOne(b); return; }
+  if (D.edit) return openSheet(D.edit);
+  if (D.chip !== undefined) { V.bcat = D.chip; V.bstatus = ''; V.bn = 60; fillStatus(); browseResults(); return; }
+  if (D.hide) { const h = new Set(cfg.hidden || []); h.has(D.hide) ? h.delete(D.hide) : h.add(D.hide); cfg.hidden = [...h]; saveCfg(); moreView(); stats(); return; }
+  if (D.delcat) { cfg.cats = cfg.cats.filter(c => c.id !== D.delcat); saveCfg(); moreView(); return; }
+  if (D.preset !== undefined) { const p = PRESETS[+D.preset]; ensureCat(p.name); saveCfg(); moreView(); toast(p.name + ' added'); return; }
+  if (D.delplace) { cfg.places = cfg.places.filter(p => p.id !== D.delplace); saveCfg(); moreView(); return; }
+  const a = D.act;
+  if (a === 'undo') { undoFn?.(); undoFn = null; $('#toast')?.remove(); }
+  else if (a === 'photo-check') { $('#fcheck').value = ''; $('#fcheck').click(); }
+  else if (a === 'photo-add') { $('#fphoto').value = ''; $('#fphoto').click(); }
+  else if (a === 'photo-bar') { $('#fbar').value = ''; $('#fbar').click(); }
+  else if (a === 'newplace') { $('#newplacebox').innerHTML = `<div class="row" style="margin-top:8px"><input id="npn" placeholder="e.g. Closet, top shelf"><button class="btn pri" data-act="newplace-ok">Create</button></div>`; $('#npn').focus(); }
+  else if (a === 'newplace-ok') {
+    const name = $('#npn').value.trim(); if (!name) return;
+    const id = 'p' + Date.now().toString(36); cfg.places.push({ id, name }); saveCfg(); V.aplace = id;
+    $('#newplacebox').innerHTML = ''; $('#aplace').innerHTML = placeOptions(id); toast('Place created');
+  }
+  else if (a === 'addplace') { const n = $('#np-name').value.trim(); if (!n) return; cfg.places.push({ id: 'p' + Date.now().toString(36), name: n }); saveCfg(); moreView(); }
+  else if (a === 'newcat') {
+    const name = $('#nc-name').value.trim(); if (!name) return toast('Give it a name first');
+    const fields = $('#nc-fields').value.split(',').map(s => s.trim()).filter(Boolean).map((l, i) => ({ k: 'f' + i, l }));
+    cfg.cats.push({ id: 'c' + Date.now().toString(36), name, icon: $('#nc-icon').value.trim() || '📦', sub: 'Brand', expiry: $('#nc-exp').checked, custom: true, fields });
+    saveCfg(); moreView(); toast(name + ' added');
+  }
+  else if (a === 'bulk') {
+    const text = $('#bulk').value.trim(); if (!text) return;
+    const lines = text.split('\n').map(x => x.trim()).filter(Boolean);
+    if (V.acat === 'auto') {
+      V.review = 'busy'; reviewPanel();
+      try { V.review = { rows: prepRows(await classify({ text: lines.join('\n') })) }; } catch (err) { V.review = { err: errMsg(err) }; }
+      reviewPanel(); $('#bulk').value = '';
+    } else {
+      const rows = lines.map(l => {
+        let qty = 1; l = l.replace(/\s*[x×]\s*(\d+)\s*$/i, (_, n) => { qty = +n; return ''; });
+        const [nm, ...rest] = l.split(/\s+[-–—]\s+/); const c = { name: nm.trim(), sub: rest.join(' - ').trim(), ident: '', qty, cat: V.acat, newCat: '', expiry: '', confidence: 'high' };
+        return c;
+      });
+      V.review = { rows: prepRows(rows) }; reviewPanel(); $('#bulk').value = '';
+    }
+  }
+  else if (a === 'rv-add') {
+    const rows = V.review.rows.filter(x => x.sel), r = addRows(rows, V.aplace);
+    V.review = null; reviewPanel();
+    toast(`Added ${r.added}${r.extra ? ` + ${r.extra} extra` : ''}`);
+  }
+  else if (a === 'rv-cancel') { V.review = null; reviewPanel(); }
+  else if (a === 'more') { V.bn += 60; browseResults(); }
+  else if (a === 'pick') {
+    let pool = ITEMS.filter(b => (!V.bcat || b.cat === V.bcat) && (catOf(b.cat).status ? b.status === catOf(b.cat).status[0] : true) && (!V.bplace || b.place === V.bplace));
+    $('#pickres').innerHTML = pool.length ? '<div class="verdict own"><h3>How about this one?</h3></div>' + row(pool[Math.floor(Math.random() * pool.length)]) : '<p class="hint">Nothing to pick from here yet.</p>';
+  }
+  else if (a === 'ctab') { V.ctab = D.v; closetView(); }
+  else if (a === 'wear-open') { closeSheet(); openPicker(D.id ? { pre: D.id } : {}); }
+  else if (a === 'wear-again') { const o = OUTFITS.find(x => x.id === D.id); if (o) openPicker({ from: o }); }
+  else if (a === 'del-outfit') {
+    const o = OUTFITS.find(x => x.id === D.id);
+    if (o) { OUTFITS = OUTFITS.filter(x => x.id !== o.id); WS = null; saveOutfits(new Set([o.oy])); refresh(); toast('Outfit deleted', () => { OUTFITS.push(o); WS = null; saveOutfits(new Set([o.oy])); refresh(); }); }
+  }
+  else if (a === 'p-save') savePicker();
+  else if (a === 'p-cancel') closePicker();
+  else if (a === 'p-rm') { P.sel.delete(D.id); pickerRender(); }
+  else if (a === 'opened-today') { $('#e-opened').value = todayStr(); }
+  else if (a === 'export-outfits') exportCsv('outfits');
+  else if (a === 'backup-json') exportBackup();
+  else if (a === 'restore-json') { $('#fimport').value = ''; $('#fimport').click(); }
+  else if (a === 'sp-setup') { V.sprint = null; V.spSetup = null; V.tab = 'sprint'; skeleton(); }
+  else if (a === 'sp-resume') { V.tab = 'sprint'; skeleton(); }
+  else if (a === 'sp-start') {
+    const cat = $('#sp-cat').value, mins = +$('#sp-mins').value, goal = $('#sp-goal').checked; let place = $('#sp-place').value;
+    const np = $('#sp-newplace').value.trim();
+    if (np) { place = 'p' + Date.now().toString(36); cfg.places.push({ id: place, name: np }); saveCfg(); }
+    V.spSetup = null; sprintBegin({ cat, place, mins, goal }); skeleton();
+  }
+  else if (a === 'sp-finish') {
+    const s = V.sprint; if (!s) return;
+    const m = Math.max(1, Math.round((Date.now() - s.started) / 60000)); s.done = { n: s.n, m }; clearInterval(spTimer);
+    if (s.n) { cfg.sprints = (cfg.sprints || []).concat({ d: todayStr(), n: s.n, m }).slice(-50); saveCfg(); }
+    skeleton();
+  }
+  else if (a === 'sp-plus10') { const s = V.sprint; if (s) { s.mins += 10; s.upShown = false; const n = $('#spnote'); if (n) n.innerHTML = ''; sprintUpdate(); } }
+  else if (a === 'sp-undo') { const b = ITEMS.find(x => x.id === D.id); if (b && V.sprint) { V.sprint.last = V.sprint.last.filter(i => i !== D.id); V.sprint.n = Math.max(0, V.sprint.n - 1); removeItems([b], 'mistake'); } }
+  else if (a === 'sp-plus') { const p = V.sprint && V.sprint.pending; if (p) { addRows([{ ...p.cand, dupe: p.dupe }], V.sprint.place); V.sprint.pending = null; $('#spnote').innerHTML = ''; } }
+  else if (a === 'sp-addany') { const p = V.sprint && V.sprint.pending; if (p) { addRows([{ ...p.cand, dupe: '' }], V.sprint.place); V.sprint.pending = null; $('#spnote').innerHTML = ''; } }
+  else if (a === 'sp-skip') { if (V.sprint) V.sprint.pending = null; const n = $('#spnote'); if (n) n.innerHTML = ''; const q = $('#sq'); if (q) q.focus(); }
+  else if (a === 'sp-shelf') { const n = $('#spnote'); if (n) n.innerHTML = `<div class="card"><label>Move the sprint to</label><select id="sp-place2">${placeOptions(V.sprint.place)}</select></div>`; }
+  else if (a === 'selmode') { V.selMode = !V.selMode; V.sel.clear(); skeleton(); }
+  else if (a === 'selall') { (V.shownIds || []).forEach(id => V.sel.add(id)); browseResults(); }
+  else if (a === 'bulk-rm') {
+    const list = [...V.sel].map(id => ITEMS.find(x => x.id === id)).filter(Boolean);
+    if (list.length) { V.sel.clear(); removeItems(list, D.r); }
+  }
+  else if (a === 'rm') {
+    const b = ITEMS.find(x => x.id === $('#sheetbg').dataset.id); if (!b) return;
+    const nEl = $('#e-rmqty'), n = nEl ? Math.max(1, parseInt(nEl.value) || 1) : (b.qty || 1);
+    closeSheet(); removeItems([b], D.r, { [b.id]: n });
+  }
+  else if (a === 'putback') {
+    const r = REMOVED.find(x => x.rid === D.id); if (!r) return;
+    const it = { ...r.it, x: { ...(r.it.x || {}) }, qty: r.qty || 1 }, cur = ITEMS.find(b => b.id === it.id);
+    if (cur) { cur.qty = (cur.qty || 1) + (r.qty || 1); saveChunks(new Set([cur.ck])); }
+    else { it.ck = pickCk(it.cat, ckCounts()); ITEMS.push(it); saveChunks(new Set([it.ck])); }
+    REMOVED = REMOVED.filter(x => x.rid !== r.rid); saveRemoved(new Set([r.ry])); refresh(); moreView(); toast('Put back in your catalog');
+  }
+  else if (a === 'forget') { const r = REMOVED.find(x => x.rid === D.id); if (r) { REMOVED = REMOVED.filter(x => x.rid !== r.rid); saveRemoved(new Set([r.ry])); refresh(); moreView(); toast('Forgotten. I won’t flag it anymore.'); } }
+  else if (a === 'goto-browse') { V.bcat = ''; V.bq = ''; V.bstatus = ''; V.bpet = D.f === 'pet' ? 'check' : ''; V.bplace = D.f === 'unsorted' ? 'inbox' : ''; V.selMode = false; V.tab = 'browse'; skeleton(); }
+  else if (a === 'sync-now') { toast(navigator.onLine === false ? 'You’re offline. It’ll sync when you’re back.' : 'Syncing…'); flush(); }
+  else if (a === 'e-save') saveSheet();
+  else if (a === 'e-cancel') closeSheet();
+  else if (a === 'e-del') {
+    if (D.sure) { const b = ITEMS.find(x => x.id === $('#sheetbg').dataset.id); closeSheet(); if (b) removeItem(b); }
+    else { t.dataset.sure = '1'; t.textContent = 'Tap again to confirm'; }
+  }
+  else if (a === 'export') exportCsv();
+  else if (a === 'copycsv') { try { await navigator.clipboard.writeText($('#csvbox').value); toast('Copied'); } catch { $('#csvbox').select(); toast('Select and copy manually'); } }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.id === 'sq') { e.preventDefault(); const v = e.target.value; e.target.value = ''; sprintAdd(v); e.target.focus(); }
+});
+document.addEventListener('input', e => {
+  const t = e.target, D = t.dataset;
+  if (t.id === 'cq') { V.cq = t.value; V.cres = ''; checkResults(); }
+  else if (t.id === 'bq') { V.bq = t.value; V.bn = 60; browseResults(); }
+  else if (t.id === 'pq') { P.q = t.value; pickerRender(); }
+  else if (D.rn !== undefined) V.review.rows[+D.rn].name = t.value;
+  else if (D.rs !== undefined) V.review.rows[+D.rs].sub = t.value;
+  else if (D.rq !== undefined) V.review.rows[+D.rq].qty = Math.max(1, parseInt(t.value) || 1);
+  else if (D.re !== undefined) V.review.rows[+D.re].expiry = t.value;
+});
+document.addEventListener('change', e => {
+  const t = e.target, D = t.dataset;
+  if (t.id === 'bplace') { V.bplace = t.value; V.bn = 60; browseResults(); }
+  else if (t.id === 'fimport') importBackupFile(t.files[0]);
+  else if (t.id === 'sp-place2') { if (V.sprint) { V.sprint.place = t.value; V.aplace = t.value; sprintView(); } }
+  else if (t.id === 'bpet') { V.bpet = t.value; V.bn = 60; browseResults(); }
+  else if (D.bsel !== undefined) { t.checked ? V.sel.add(D.bsel) : V.sel.delete(D.bsel); selBar(); }
+  else if (t.id === 'bstatus') { V.bstatus = t.value; V.bn = 60; browseResults(); }
+  else if (t.id === 'aplace') V.aplace = t.value;
+  else if (t.id === 'acat') V.acat = t.value;
+  else if (t.id === 'warn') { cfg.warn = +t.value; saveCfg(); stats(); }
+  else if (t.id === 'wd') { cfg.wornDays = +t.value; saveCfg(); if (V.tab === 'closet') closetView(); }
+  else if (D.pk !== undefined) { t.checked ? P.sel.add(D.pk) : P.sel.delete(D.pk); pickerRender(); }
+  else if (D.pn !== undefined) { const p = cfg.places.find(x => x.id === D.pn); if (p && t.value.trim()) { p.name = t.value.trim(); saveCfg(); stats(); } }
+  else if (D.rv !== undefined) { V.review.rows[+D.rv].sel = t.checked; const n = $('#rvn'); if (n) n.textContent = V.review.rows.filter(x => x.sel).length; }
+  else if (D.rc !== undefined) {
+    const r = V.review.rows[+D.rc], v = t.value;
+    if (v.startsWith('new:')) { r.cat = ''; r.newCat = v.slice(4); } else { r.cat = v; r.newCat = ''; }
+    const m = r.cat ? findMatches(r) : [], g = r.cat ? findRemoved(r) : null; r.dupe = m[0]?.id || ''; r.gone = g ? { reason: g.reason, date: g.date } : null; r.sel = !m.length && !g; reviewPanel();
+  }
+  else if (t.id === 'fcheck') photoFlow(t.files, 'bar', 'check');
+  else if (t.id === 'fphoto') photoFlow(t.files, 'many', 'add');
+  else if (t.id === 'fbar') photoFlow(t.files, 'bar', 'add');
+});
+
+async function exportCsv(kind) {
+  const cell = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  let csv, fname;
+  if (kind === 'outfits') {
+    fname = 'home-outfits.csv';
+    csv = ['date,name,pieces'].concat([...OUTFITS].sort((a, b) => a.date.localeCompare(b.date)).map(o => [o.date, o.name, o.its.map(x => itemName(x)).join(' + ')].map(cell).join(','))).join('\n');
+  } else {
+    fname = 'home-catalog.csv'; const ws = wornStats();
+    const cols = ['category', 'name', 'sub', 'ident', 'qty', 'status', 'expiry', 'opened', 'months_after_opening', 'bought', 'price', 'place', 'last_worn', 'times_worn', 'cat_safety', 'details', 'notes'];
+    csv = [cols.join(',')].concat(ITEMS.map(b => {
+      const c = catOf(b.cat), det = (c.fields || []).map(f => (b.x || {})[f.k] ? f.l + ': ' + b.x[f.k] : '').filter(Boolean).join('; '), w = ws[b.id] || {};
+      return [c.name, b.name, b.sub, b.ident, b.qty, b.status, b.expiry, b.opened, b.pao, b.bought, b.price, placeName(b.place), w.last, w.n, b.pet, det, b.notes].map(cell).join(',');
+    })).join('\n');
+  }
+  try {
+    const d = await use('downloads'); if (!d) throw 0;
+    await d.save({ filename: fname, data: new Blob([csv], { type: 'text/csv' }) }); toast('Saved');
+  } catch {
+    $('#exp').innerHTML = '<p class="hint">Download isn’t available here. Copy this instead:</p><textarea id="csvbox" readonly></textarea><button class="btn block" data-act="copycsv">Copy</button>';
+    $('#csvbox').value = csv;
+  }
+}
+
+/* ---------- legacy (v1 book catalog) conversion ---------- */
+function convertLegacy(shelvesObj) {
+  const items = [], pl = [], counts = {};
+  for (const s of Object.values(shelvesObj)) {
+    const pid = s.id === 'inbox' ? 'inbox' : s.id;
+    if (!pl.find(p => p.id === pid)) pl.push({ id: pid, name: s.name || 'Shelf' });
+    for (const b of (s.items || [])) {
+      items.push({ id: b.id || newId(), cat: 'books', name: b.title || '', sub: b.author || '', ident: b.isbn || '', qty: b.copies || 1, status: b.status || 'unread', expiry: '', bought: b.acquired || '', price: '', place: pid, notes: b.notes || '', x: {}, added: b.added || new Date().toISOString(), ck: pickCk('books', counts) });
+    }
+  }
+  if (!pl.find(p => p.id === 'inbox')) pl.unshift({ id: 'inbox', name: 'Unsorted' });
+  return { items, places: pl };
+}
+async function migrateLegacy() {
+  const legacy = base.collection('shelves');
+  const old = await legacy.get();
+  if (!old.size) return;
+  const ex = await chunksCol.limit(1).get();
+  if (!ex.empty) return;
+  const shelvesObj = {}; old.docs.forEach(d => { const x = d.data() || {}; shelvesObj[d.id] = { id: d.id, name: x.name, items: x.items || [] }; });
+  const { items, places: pl } = convertLegacy(shelvesObj);
+  const byCk = {}; items.forEach(b => (byCk[b.ck] = byCk[b.ck] || []).push(strip(b)));
+  for (const [ck, its] of Object.entries(byCk)) await chunksCol.doc(ck).set({ items: its });
+  await cfgDoc.set({ cats: [], hidden: [], places: pl, warn: 60 });
+  for (const d of old.docs) await legacy.doc(d.id).delete();
+}
+
+/* ---------- boot ---------- */
+let bootTimer, flushing = false;
+function done() { if (chunksReady && cfgReady && outfitsReady && removedReady) { loaded = true; clearTimeout(bootTimer); refresh(); } }
+const settled = x => !x.metadata.fromCache || (x.size || 0) > 0 || x.exists === true;
+function mark(flag) { ({ c: () => { chunksReady = true; }, f: () => { cfgReady = true; }, o: () => { outfitsReady = true; }, r: () => { removedReady = true; } })[flag](); done(); if (loaded) refresh(); }
+const gate = (x, flag) => settled(x) ? mark(flag) : setTimeout(() => mark(flag), 2500);
+const staleEmpty = (snap, cur) => snap.metadata.fromCache && !snap.size && cur.length > 0;
+const fail = () => { clearTimeout(bootTimer); goLocal(); };
+
+function mergeItems(local, server) {
+  const rid = new Set(REMOVED.filter(r => r.whole !== false).map(r => r.id)), m = new Map();
+  for (const sv of server) if (!rid.has(sv.id) || local.some(l => l.id === sv.id)) m.set(sv.id, sv);
+  for (const l of local) { const sv = m.get(l.id); if (!sv || (l.mod || '') >= (sv.mod || '')) m.set(l.id, l); }
+  return [...m.values()];
+}
+function fromDocs(snap, current, groupKey, prefix, idKey) {
+  const byG = {};
+  snap.docs.forEach(d => { byG[d.id] = ((d.data() || {}).list || []).map(o => ({ ...o, [groupKey]: d.id })); });
+  const keys = new Set([...Object.keys(byG), ...current.map(o => o[groupKey])]); let next = [];
+  for (const k of keys) {
+    const server = byG[k] || [];
+    if (dirty.has(prefix + k)) { const loc = current.filter(o => o[groupKey] === k), seen = new Set(loc.map(o => o[idKey])); next = next.concat(loc, server.filter(o => !seen.has(o[idKey]))); }
+    else next = next.concat(server);
+  }
+  return next;
+}
+async function flush() {
+  if (flushing || !chunksCol || navigator.onLine === false || !dirty.size) return;
+  flushing = true;
+  try {
+    for (const key of [...dirty].filter(k => !(pend[k] > 0))) {
+      if (key.startsWith('c:')) {
+        const ck = key.slice(2), snap = await withTimeout(chunksCol.doc(ck).get(), 8000);
+        const server = snap.exists ? ((snap.data() || {}).items || []).map(i => ({ ...i, x: { ...(i.x || {}) }, ck })) : [];
+        const merged = mergeItems(ITEMS.filter(b => b.ck === ck), server);
+        ITEMS = ITEMS.filter(b => b.ck !== ck).concat(merged.map(b => ({ ...b, ck })));
+        saveChunks([ck]);
+      } else if (key === 'f') saveCfg();
+      else if (key.startsWith('o:')) saveOutfits([key.slice(2)]);
+      else if (key.startsWith('r:')) saveRemoved([key.slice(2)]);
+    }
+    refresh();
+  } catch (e) { /* still offline: stays queued */ } finally { flushing = false; }
+}
+window.addEventListener('online', () => { updateSync(); flush(); });
+window.addEventListener('offline', updateSync);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) flush(); });
+setInterval(() => { updateSync(); if (dirty.size) flush(); }, 20000);
+
+(async function () {
+  skeleton(); stats(); updateSync();
+  use('sample').then(x => { V.smart = !!x; if (!V.smart && V.acat === 'auto') V.acat = 'books'; });
+  const cached = await idbGet('state');
+  if (cached && cached.v === 1) {
+    ITEMS = (cached.items || []).map(b => ({ ...b, x: { ...(b.x || {}) } })); cfg = { ...cfg, ...(cached.cfg || {}) };
+    OUTFITS = cached.outfits || []; REMOVED = cached.removed || []; (cached.dirty || []).forEach(k => dirty.add(k)); cacheUid = cached.uid || null;
+    ITEMS.forEach(b => lastHash.set(b.id, hashOf(b))); WS = null; loaded = true; refresh();
+  }
+  db = await use('db');
+  const user = await use('user');
+  try { uid = user ? await user.id() : null; } catch { uid = null; }
+  if (cacheUid && uid && cacheUid !== uid) { ITEMS = []; OUTFITS = []; REMOVED = []; dirty.clear(); lastHash.clear(); cfg = { cats: [], hidden: [], places: [{ id: 'inbox', name: 'Unsorted' }], warn: 60, wornDays: 90 }; loaded = false; }
+  if (db && uid) {
+    base = db.doc('data/users/' + uid + '/lib'); chunksCol = base.collection('chunks'); cfgDoc = base.collection('meta').doc('cfg'); outfitsCol = base.collection('outfits'); removedCol = base.collection('removed');
+    localOnly = false;
+    try { await withTimeout(migrateLegacy(), 8000); } catch (e) { if (!e || e.code !== 'timeout') toast('Couldn’t upgrade your old book list yet'); }
+    bootTimer = setTimeout(() => { if (!loaded) $('#stats').textContent = 'Can’t reach your saved catalog yet, still trying…'; }, 10000);
+    chunksCol.onSnapshot(snap => {
+      if (staleEmpty(snap, ITEMS)) return;
+      const byCk = {};
+      snap.docs.forEach(d => { byCk[d.id] = ((d.data() || {}).items || []).map(i => { const x = { ...(i.x || {}) }, it = { ...i, x, ck: d.id }; if (x.opened && !it.opened) { it.opened = x.opened; delete x.opened; } return it; }); });
+      let next = [];
+      for (const ck of new Set([...Object.keys(byCk), ...ITEMS.map(b => b.ck)])) {
+        const server = byCk[ck] || [];
+        next = next.concat(dirty.has('c:' + ck) ? mergeItems(ITEMS.filter(b => b.ck === ck), server).map(b => ({ ...b, ck })) : server);
+      }
+      ITEMS = next; ITEMS.forEach(b => { if (!lastHash.has(b.id)) lastHash.set(b.id, hashOf(b)); });
+      gate(snap, 'c'); if (loaded) refresh(); flush();
+    }, fail);
+    cfgDoc.onSnapshot(sn => {
+      const d = sn.data();
+      if (d && !dirty.has('f')) cfg = normCfg(d);
+      gate(sn, 'f'); if (loaded) refresh();
+    }, fail);
+    outfitsCol.onSnapshot(snap => {
+      if (staleEmpty(snap, OUTFITS)) return;
+      OUTFITS = fromDocs(snap, OUTFITS, 'oy', 'o:', 'id'); WS = null; gate(snap, 'o'); if (loaded) refresh();
+    }, fail);
+    removedCol.onSnapshot(snap => {
+      if (staleEmpty(snap, REMOVED)) return;
+      REMOVED = fromDocs(snap, REMOVED, 'ry', 'r:', 'rid'); gate(snap, 'r'); if (loaded) refresh();
+    }, fail);
+  } else goLocal();
+})();
+function goLocal() {
+  localOnly = true; chunksCol = cfgDoc = outfitsCol = removedCol = null;
+  if (!ITEMS.length) {
+    try {
+      const st = JSON.parse(localStorage.getItem('homecat') || 'null');
+      if (st) { ITEMS = st.items || []; cfg = { ...cfg, ...(st.cfg || {}) }; OUTFITS = st.outfits || []; }
+      else { const old = JSON.parse(localStorage.getItem('homelib') || 'null'); if (old) { const c = convertLegacy(old); ITEMS = c.items; cfg.places = c.places; } }
+    } catch {}
+  }
+  WS = null; loaded = true; refresh();
+}
+</script>
+<script>/* Standalone extras: sync through a private GitHub Gist, barcode scanning + lookups, install help. Runs after the app script. */
+(function () {
+  const LS = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const LSset = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
+  const S = { token: LS('hc.token') || '', gist: LS('hc.gist') || '', base: JSON.parse(LS('hc.base') || 'null'), last: LS('hc.last') || '', busy: false, err: '' };
+  const fname = p => 'd~' + p.replace(/\//g, '~') + '.json', pname = f => f.slice(2, -5).replace(/~/g, '/');
+  const gh = async (path, opt = {}) => {
+    const r = await fetch('https://api.github.com' + path, { ...opt, headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + S.token, ...(opt.body ? { 'Content-Type': 'application/json' } : {}) } });
+    if (r.status === 401) throw new Error('GitHub didn’t accept that token. Make a new one with the “gist” permission.');
+    if (r.status === 404) throw new Error('Couldn’t find that gist. Check the Gist ID, or that the token belongs to the same GitHub account.');
+    if (!r.ok) throw new Error('GitHub said ' + r.status);
+    return r.json();
+  };
+  const readRemote = async () => {
+    const g = await gh('/gists/' + S.gist), docs = {};
+    for (const [n, f] of Object.entries(g.files || {})) {
+      if (!/^d~.*\.json$/.test(n)) continue;
+      let txt = f.content; if (f.truncated || txt == null) txt = await (await fetch(f.raw_url)).text();
+      try { docs[pname(n)] = JSON.parse(txt); } catch (e) {}
+    }
+    return { docs, names: Object.keys(g.files || {}) };
+  };
+  async function syncNow(quiet) {
+    if (!S.token || S.busy || navigator.onLine === false || !loaded) return;
+    S.busy = true; S.err = ''; paint();
+    try {
+      if (!S.gist) {
+        const local = exportDocs(), files = { 'README.txt': { content: 'Home Catalog sync data. Safe to leave alone.' } };
+        for (const [p, d] of Object.entries(local)) files[fname(p)] = { content: JSON.stringify(d) };
+        const g = await gh('/gists', { method: 'POST', body: JSON.stringify({ description: 'Home Catalog sync', public: false, files }) });
+        S.gist = g.id; LSset('hc.gist', S.gist); S.base = hashDocs(local);
+      } else {
+        const { docs: remote, names } = await readRemote(), local = exportDocs();
+        const merged = merge3(local, remote, S.base);
+        if (hashDocs(merged) && JSON.stringify(hashDocs(merged)) !== JSON.stringify(hashDocs(local))) applyDocs(merged);
+        const now = exportDocs(), hr = hashDocs(remote), hn = hashDocs(now), files = {};
+        for (const [p, d] of Object.entries(now)) if (hr[p] !== hn[p]) files[fname(p)] = { content: JSON.stringify(d) };
+        for (const n of names) if (/^d~.*\.json$/.test(n) && !(pname(n) in now)) files[n] = null;
+        if (Object.keys(files).length) await gh('/gists/' + S.gist, { method: 'PATCH', body: JSON.stringify({ files }) });
+        S.base = hn;
+      }
+      S.last = new Date().toISOString(); LSset('hc.base', JSON.stringify(S.base)); LSset('hc.last', S.last);
+      if (!quiet) toast('Synced');
+    } catch (e) { S.err = e.message || 'Sync failed'; if (!quiet) toast(S.err); }
+    S.busy = false; paint();
+  }
+  const sig = () => { try { return JSON.stringify(hashDocs(exportDocs())); } catch (e) { return ''; } };
+  let lastSig = '';
+  setInterval(() => { if (!S.token || !S.gist || S.busy || !loaded || document.hidden) return; const s = sig(); if (s !== JSON.stringify(S.base) && s !== lastSig) { lastSig = s; syncNow(true); } }, 30000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) syncNow(true); });
+  window.addEventListener('online', () => syncNow(true));
+  const wait = setInterval(() => { if (window.loaded || (typeof loaded !== 'undefined' && loaded)) { clearInterval(wait); syncNow(true); } }, 500);
+
+  function paint() { const t = $('#syncdetail'); if (t) t.textContent = status(); const a = $('#sync'); if (a) a.textContent = status(); }
+  const status = () => !S.token ? '📴 Saved on this device only · set up sync to use other devices' : S.busy ? '⏳ Syncing…' : S.err ? '⚠️ ' + S.err : navigator.onLine === false ? '📴 Offline · changes will sync later' : S.last ? '✓ Synced ' + new Date(S.last).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '⏳ Waiting to sync';
+  window.syncText = status; /* app calls syncText() for the header */
+  window.standaloneSyncHTML = () => `<h2>Sync &amp; offline</h2><div class="card">
+    <p id="syncdetail" style="margin:0 0 8px"><b>${esc(status())}</b></p>
+    <p class="hint">This app stores everything on this device and works with no internet. To keep your phone, iPad and computer matching, it can sync through a <b>private GitHub Gist</b> that only your token can write to. Your Claude account isn’t involved.</p>
+    ${S.token ? `<div class="row"><button class="btn pri" data-act="gist-sync">Sync now</button><button class="btn" data-act="gist-off">Turn off sync</button></div>
+      <p class="hint">Gist ID for your other devices: <b style="user-select:all">${esc(S.gist || '(created on first sync)')}</b></p>`
+      : `<label>GitHub token (needs only the “gist” permission)</label><input id="gh-token" type="password" autocomplete="off" placeholder="ghp_…">
+      <label style="margin-top:8px">Gist ID <span class="hint">(leave empty on your first device)</span></label><input id="gh-gist" autocomplete="off" placeholder="paste from your first device">
+      <button class="btn pri block" data-act="gist-setup">Turn on sync</button>
+      <small class="hint">Create the token at github.com/settings/tokens (classic, tick only “gist”). The Gist is unlisted, not encrypted, so anyone with its link could read your list. The token is kept on this device only. Skip sync and use backup files below if you’d rather.</small>`}
+    </div>
+    <div class="card"><b>Install on this device</b><p class="hint" style="margin:4px 0 8px">${installText()}</p></div>`;
+  const installText = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone ? 'Installed ✓ It opens like an app and works offline.' : (/iPhone|iPad|Macintosh/.test(navigator.userAgent) && 'ontouchend' in document) ? 'In Safari tap Share → Add to Home Screen. After the first load it works with no internet.' : 'Use your browser’s “Install app” / “Add to Home Screen” option. After the first load it works with no internet.';
+
+  /* ---------- barcode lookups ---------- */
+  const j = async (u, ms = 7000) => { const c = new AbortController(), t = setTimeout(() => c.abort(), ms); try { const r = await fetch(u, { signal: c.signal }); if (!r.ok) return null; return await r.json(); } catch (e) { return null; } finally { clearTimeout(t); } };
+  const isbn = c => /^(978|979)\d{10}$/.test(c) || /^\d{9}[\dX]$/i.test(c);
+  async function lookupBook(c) {
+    const o = await j(`https://openlibrary.org/api/books?bibkeys=ISBN:${c}&format=json&jscmd=data`);
+    const b = o && o['ISBN:' + c]; if (b && b.title) return { name: b.title + (b.subtitle ? ': ' + b.subtitle : ''), sub: (b.authors || []).map(a => a.name).join(', ') };
+    const g = await j(`https://www.googleapis.com/books/v1/volumes?q=isbn:${c}`), v = g && g.items && g.items[0] && g.items[0].volumeInfo;
+    return v && v.title ? { name: v.title, sub: (v.authors || []).join(', ') } : null;
+  }
+  async function lookupVinyl(c) {
+    const m = await j(`https://musicbrainz.org/ws/2/release/?query=barcode:${c}&fmt=json&limit=1`), r = m && m.releases && m.releases[0];
+    return r && r.title ? { name: r.title, sub: ((r['artist-credit'] || [])[0] || {}).name || '' } : null;
+  }
+  async function lookupProduct(c) {
+    for (const host of ['world.openfoodfacts.org', 'world.openbeautyfacts.org', 'world.openproductsfacts.org']) {
+      const o = await j(`https://${host}/api/v2/product/${c}.json?fields=product_name,brands`), p = o && o.status === 1 && o.product;
+      if (p && (p.product_name || p.brands)) return { name: p.product_name || p.brands, sub: p.product_name ? (p.brands || '').split(',')[0] : '' };
+    }
+    return null;
+  }
+  async function lookup(code, cat) {
+    const first = cat === 'vinyl' ? [lookupVinyl, lookupProduct] : isbn(code) ? [lookupBook] : cat === 'books' ? [lookupBook, lookupProduct] : [lookupProduct, lookupVinyl];
+    for (const f of first) { const r = await f(code); if (r) return r; }
+    return null;
+  }
+
+  /* ---------- scanner overlay ---------- */
+  let zx = null, scanning = null;
+  const loadZX = () => new Promise(res => { if (window.ZXing) return res(true); const s = document.createElement('script'); s.src = 'zxing.min.js'; s.onload = () => res(!!window.ZXing); s.onerror = () => res(false); document.head.appendChild(s); });
+  function overlay(mode) {
+    closeScan();
+    const cat = V.sprint && !V.sprint.done ? V.sprint.cat : (V.acat === 'auto' ? 'books' : V.acat);
+    const el = document.createElement('div'); el.id = 'scan';
+    el.style.cssText = 'position:fixed;inset:0;z-index:99;background:#000;color:#fff;display:flex;flex-direction:column';
+    el.innerHTML = `<video id="sv" playsinline muted style="flex:1;min-height:0;object-fit:cover;width:100%"></video>
+      <div style="padding:12px;background:#111"><div id="sres" style="min-height:44px;margin-bottom:8px">Point at a barcode. It adds automatically.</div>
+      <div class="row"><input id="sman" inputmode="numeric" placeholder="or type the digits" style="flex:1;padding:10px;border-radius:8px;border:0"><button class="btn" data-act="scan-manual">Look up</button><button class="btn pri" data-act="scan-close">Done</button></div></div>`;
+    document.body.appendChild(el);
+    scanning = { mode, cat, seen: new Map(), stop: null, pending: null };
+    start(scanning);
+  }
+  async function start(sc) {
+    let stream;
+    try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false }); }
+    catch (e) { say('Camera isn’t available (permission denied or no camera). You can still type the digits below.'); return; }
+    const v = $('#sv'); v.srcObject = stream; await v.play().catch(() => {});
+    let on = true; sc.stop = () => { on = false; stream.getTracks().forEach(t => t.stop()); };
+    let det = null;
+    if ('BarcodeDetector' in window) { try { det = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e'] }); } catch (e) {} }
+    if (!det && await loadZX()) { const r = new ZXing.MultiFormatReader(), h = new Map(); h.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [ZXing.BarcodeFormat.EAN_13, ZXing.BarcodeFormat.EAN_8, ZXing.BarcodeFormat.UPC_A, ZXing.BarcodeFormat.UPC_E]); h.set(ZXing.DecodeHintType.TRY_HARDER, true); r.setHints(h); zx = r; }
+    if (!det && !zx) { say('Barcode reading isn’t available in this browser. Type the digits below instead.'); return; }
+    const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true });
+    const tick = async () => {
+      if (!on) return;
+      try {
+        if (v.videoWidth && !sc.pending) {
+          let code = null;
+          if (det) { const r = await det.detect(v); if (r[0]) code = r[0].rawValue; }
+          else { cv.width = v.videoWidth; cv.height = v.videoHeight; cx.drawImage(v, 0, 0); const im = cx.getImageData(0, 0, cv.width, cv.height); const lum = new ZXing.RGBLuminanceSource(new Uint8ClampedArray(im.data), cv.width, cv.height); try { code = zx.decode(new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(lum))).getText(); } catch (e) {} }
+          if (code) await handle(sc, code);
+        }
+      } catch (e) {}
+      setTimeout(tick, det ? 150 : 250);
+    };
+    tick();
+  }
+  const say = h => { const r = $('#sres'); if (r) r.innerHTML = h; };
+  async function handle(sc, code) {
+    code = String(code).replace(/\D/g, '') || String(code); const now = Date.now();
+    if (sc.seen.get(code) > now - 4000) return; sc.seen.set(code, now);
+    if (navigator.vibrate) navigator.vibrate(40);
+    say('Looking up ' + esc(code) + '…'); sc.pending = true;
+    const found = await lookup(code, sc.cat);
+    const cand = { name: found ? found.name : '', sub: found ? found.sub : '', ident: code, qty: 1, cat: sc.cat, newCat: '', expiry: '', pet: '' };
+    if (sc.mode === 'check') { V.cres = { cands: [cand] }; closeScan(); if (V.tab !== 'check') { V.tab = 'check'; skeleton(); } checkResults(); return; }
+    if (!found) { sc.pending = { cand }; say(`<b>Couldn’t find ${esc(code)}.</b> Type a name to add it:<div class="row" style="margin-top:6px"><input id="sname" placeholder="Name - Author" style="flex:1;padding:8px;border-radius:8px;border:0"><button class="btn sm pri" data-act="scan-name">Add</button><button class="btn sm" data-act="scan-skip">Skip</button></div>`); return; }
+    commit(sc, cand);
+  }
+  function commit(sc, cand) {
+    const m = findMatches(cand), g = findRemoved(cand), nm = `<b>${esc(cand.name)}</b>${cand.sub ? ' · ' + esc(cand.sub) : ''}`;
+    if (m.length) { sc.pending = { cand, dupe: m[0].id }; say(`⚠️ You already have ${nm} (${esc(placeName(m[0].place))})<div class="row" style="margin-top:6px"><button class="btn sm" data-act="scan-plus">Add +1 copy</button><button class="btn sm" data-act="scan-skip">Skip</button></div>`); return; }
+    if (g) { sc.pending = { cand, dupe: '' }; say(`⚠️ You ${esc(g.reason)} this on ${esc(prettyDate(g.date))}: ${nm}<div class="row" style="margin-top:6px"><button class="btn sm" data-act="scan-addany">Add anyway</button><button class="btn sm" data-act="scan-skip">Skip</button></div>`); return; }
+    addRows([{ ...cand, dupe: '' }], V.sprint && !V.sprint.done ? V.sprint.place : V.aplace); sc.pending = null; say('✅ Added ' + nm + (V.sprint && !V.sprint.done ? ` · ${V.sprint.n} this sprint` : ''));
+  }
+  function closeScan() { if (scanning && scanning.stop) scanning.stop(); scanning = null; const e = $('#scan'); if (e) e.remove(); }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-act]'); if (!b) return; const a = b.dataset.act, sc = scanning;
+    if (a === 'scan-add') overlay('add'); else if (a === 'scan-check') overlay('check'); else if (a === 'scan-close') closeScan();
+    else if (a === 'scan-manual') { const v = ($('#sman').value || '').trim(); if (v && sc) { $('#sman').value = ''; sc.seen.delete(v); sc.pending = null; handle(sc, v); } }
+    else if (a === 'scan-skip') { if (sc) sc.pending = null; say('Skipped. Keep scanning.'); }
+    else if (a === 'scan-plus' || a === 'scan-addany') { if (sc && sc.pending) { addRows([{ ...sc.pending.cand, dupe: a === 'scan-plus' ? sc.pending.dupe : '' }], V.sprint && !V.sprint.done ? V.sprint.place : V.aplace); sc.pending = null; say('✅ Added'); } }
+    else if (a === 'scan-name') { if (sc && sc.pending) { const t = ($('#sname').value || '').trim(); if (!t) return; const [nm, ...r] = t.split(/\s+[-–—]\s+/); const cand = { ...sc.pending.cand, name: nm.trim(), sub: r.join(' - ').trim() }; sc.pending = null; commit(sc, cand); } }
+    else if (a === 'gist-setup') { const t = ($('#gh-token').value || '').trim(), g = ($('#gh-gist').value || '').trim(); if (!t) return toast('Paste your token first'); S.token = t; S.gist = g; S.base = null; LSset('hc.token', t); LSset('hc.gist', g); LSset('hc.base', null); skeleton(); syncNow(); }
+    else if (a === 'gist-sync') syncNow();
+    else if (a === 'gist-off') { S.token = ''; S.gist = ''; S.base = null; S.err = ''; ['hc.token', 'hc.gist', 'hc.base', 'hc.last'].forEach(k => LSset(k, null)); skeleton(); }
+  });
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+  window.__hc = { syncNow, lookup, S, handle: (code) => { scanning = scanning || { mode: 'add', cat: 'books', seen: new Map(), pending: null }; return handle(scanning, code); } };
+})();
+</script>
+</body>
+</html>
